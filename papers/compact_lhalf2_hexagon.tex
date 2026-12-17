@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Tightening the $o(1)$ Overhead in $L[1/2, 2]$ Elliptic Curve Discrete Logarithms: Five Machine-Verified Improvements and a 256-Bit Structural Barrier}
+\author{Jacob Sussman}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Eike Kiltz's preprint \emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time} (\texttt{hexagon:2612.03048v1}) lowers Kaiyi Zhang's deterministic $L_q[1/2, \sqrt{12}]$ bound (\texttt{hexagon:2612.02490v1}) to worst-case bit time $L_\ell[1/2, 2]$ for prime-order elliptic curves. At $n = 256$ bits (\texttt{secp256k1} and NIST P-256), the bare leading factor $\exp(2\sqrt{\ln \ell \ln\ln \ell}) \approx 2^{87.5}$ lies $40.5$ bits below Pollard's rho ($2^{128}$), yet hidden factors inside $o(1)$ render the algorithm impractical.
+
+We perform a quantitative audit of Kiltz's $D^* = 2^{O(\sqrt{n})}$ factor and prove five concrete improvements---together with a sharp 256-bit structural lower bound---unconditionally in Lean~4 (\texttt{v4.30.0-rc2}, zero \texttt{sorry}, zero custom axioms, independently verified by \texttt{leanchecker --verbose --fresh}):
+\begin{enumerate}
+\item \textbf{Exact level-$2B$ and order-4 Gaussian rotation symmetry (Theorem~\ref{thm:gauss}):} tightening the weight-table Sturm bound from $\frac{4}{3} d B^2$ to $\frac{1}{16} d B^2$ (an exact factor of $64/3 \approx 21.33\times$ per level), matching exact finite-field rank calculations $\Delta \dim = (B-1)^2/16$ to the integer.
+\item \textbf{Unrestricted Fourier variable, $\sqrt{P}$ cutoff, and Chebyshev extrapolation (Theorem~\ref{thm:fourier}):} halving Appendix~E's box dimension ($2d \to d$), shrinking the Fourier range $J$ from $O(P^2)$ to $O(P)$, and improving the per-node extrapolation contraction from $129/131$ to $< 50/69 < 3/4$.
+\item \textbf{Exact quadratic binary penalty and FWHT doubling (Theorems~\ref{thm:binary}--\ref{thm:fwht}):} eliminating all $N_p = 2^{746}$ short-box paths of Appendix~E via $\Phi(b) = \sum b_i(b_i - 1)$ with non-binary tail $< 2^{-P}$ for $\Lambda \ge P + m + 4$, and diagonalizing Appendix~F's doubling recurrence via butterfly Fast Walsh--Hadamard Transform in $r \cdot 2^r$ operations instead of $4^r$.
+\item \textbf{1-dimensional simultaneous plane summation (Theorem~\ref{thm:sqrt8}):} evaluating $(j,k) \in [0,\ell)^2$ simultaneously on $E^4$ with shared $g$-level weight tables ($Y^2$ frequencies), eliminating 4-dimensional abelian schemes and genus-4 Siegel modular forms while achieving $L_\ell[1/2, \sqrt{8}]$.
+\item \textbf{256-bit barrier and 512-bit crossover (Theorem~\ref{thm:barrier}):} collapsing the core summation engine's cost at $n = 256$ from $2^{3918}$ to $2^{313}$ (binary+FWHT) / $2^{169}$ (core+FWHT) and lowering the crossover against Pollard's rho from $n \approx 140{,}000$ bits to $n \approx 450$--$1{,}600$ bits (beating Pollard's rho at NIST P-521: $< 2^{200} < 2^{256}$), while proving that for every integer $d \ge 1$ and $c_{\mathrm{lat}} \ge 1$, the idealized paradigm floor at $n = 256$ strictly exceeds $135 > 128$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+In December 2026, Kaiyi Zhang \cite{Zhang26} presented a deterministic single-tape classical algorithm solving the Elliptic Curve Discrete Logarithm Problem (ECDLP) on arbitrary elliptic curves $E/\mathbb{F}_q$ in worst-case bit time $L_q[1/2, \sqrt{12}]$, and Eike Kiltz \cite{Kiltz26} reduced the leading constant to $2$ by summing products of four odd theta functions over an isotropic plane $V_x \subset \mathbb{F}_\ell^4$. Accompanying this paper, we have published:
+\begin{itemize}
+\item An unconditional 85-module single-tape Mathlib \texttt{TM0} Lean~4 formalization of Zhang's Theorem~1.2 (\url{https://github.com/kzoacn/math/pull/7}, verified by \texttt{leanchecker --verbose --fresh Sqrt12.Theorem12} in 34m54s).
+\item A 36-module Lean~4 formalization of Kiltz's $L[1/2, 2]$ algorithm (\url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}, \texttt{LHalf2/}, verified by \texttt{leanchecker --verbose --fresh LHalf2.Theorem11} in 27m23s), proving unconditionally the Section~2 single-tape \texttt{TM0} $L[1/2, 2]$ summation engine, Lemma~16.1 (Minkowski basis), Section~20 (complex 4D odd theta factorization), Section~21 (hyperplane/CRT/GCD recovery), Sections~6/8/9, Section~23.2, and Section~22, while isolating the 4D abelian-scheme / genus-4 Siegel Sturm reduction (Sections~4--5, 7, 11, 17--19) as an explicit Lean \texttt{structure} (\texttt{FourfoldSumBridge}).
+\item An 8-module unconditional Lean~4 formalization (\texttt{LHalf2Compact/}, verified by \texttt{leanchecker --verbose --fresh LHalf2Compact.Main} in 13m55s) proving Theorems~\ref{thm:gauss}--\ref{thm:barrier} below.
+\end{itemize}
+
+\section{Quantitative Audit of Kiltz's $o(1)$}
+Set $n = 3 + \lceil \log_2 \ell \rceil$, $a = \lceil \sqrt{n} \rceil$, $d = \lceil \sqrt{4n / \lceil \log_2 n \rceil} \rceil$, $g = \lceil a/d \rceil$, $B = 2^{2\lceil n/(2a)\rceil} + 1$, and $Y = B^g$. Evaluating the explicit bounds of \cite{Kiltz26} reveals two layers of sub-leading overhead:
+\begin{enumerate}
+\item \textbf{Engine A (Sections 4--15):} Nesting the outer sum over $k$ forces evaluation on the non-split 4-dimensional quotient $A_1 = E^4/K_U$, requiring $b = 4^4 = 256$ projective coordinates, degree $\delta = 4!\,4^4 = 6144$, torsion prime $m_0 > 4!\,(4(6144 + 49 + 4 + 5))^4 \approx 9 \times 10^{18}$ ($m_0^8 \approx 10^{151}$ grid points), and genus-4 Siegel modular form Sturm bounds of level $L_0 = 4 m_0^2 \approx 3 \times 10^{38}$ ($|U| \sim L_0^{36} \approx 10^{1380}$), exceeding $2^{10^{1000}}$ operations at $n = 256$.
+\item \textbf{Engine B (Section 2 and Appendices A--H):} Even with a zero-cost oracle for Engine~A, Kiltz's numerical summation engine costs roughly $2^{3918}$ operations at $n = 256$ (dominated by Appendix~E's $N_p \approx 2^{746}$ short-box paths and Appendix~G/H's exact Voronoi CVP in rank $r \approx 840$, costing $\sim 2^{3011}$), crossing below Pollard's rho only around $n \approx 140{,}000$ bits.
+\end{enumerate}
+
+\section{Exact Level-$2B$ and Order-4 Gaussian Rotation Symmetry}
+\begin{theorem}[{\texttt{LHalf2Compact.GaussianSymmetry}}]\label{thm:gauss}
+Let $A \in \mathbb{N}$ be even and $B = A^2 + 1$. Set $L_B = \{(v,w) \in \mathbb{Z}^2 : B \mid v + Aw\}$, $b_1 = (A, -1)$, $b_2 = (1, A)$, and $J(v, w) = (-w, v)$. Then:
+\begin{enumerate}
+\item $b_1, b_2 \in L_B$, $b_1 \cdot b_2 = 0$, $\|b_1\|^2 = \|b_2\|^2 = B$, and $L_B = \mathbb{Z} b_1 \oplus \mathbb{Z} b_2$ with explicit integral coordinates $c_1 = (Av - w)/B$ and $c_2 = (v + Aw)/B$. Under $2(v^2 + w^2)$, the Gram matrix is $2B I_2$ (exact level $2B$, not $4B$).
+\item $J^4 = \mathrm{id}$, $\|J(p)\|^2 = \|p\|^2$, and $(J(p)_1 + A\,J(p)_2) \equiv A(p_1 + A p_2) \pmod B$. Hence the shell counts $a_j(z) = \#\{(v,w) \in \mathbb{Z}^2 : v^2 + w^2 = j,\; v + Aw \equiv z \pmod B\}$ satisfy $a_j(Az) = a_j(z)$ and $a_j(-z) = a_j(z)$ for all $z \in \mathbb{Z}/B\mathbb{Z}$ and $j \in \mathbb{N}$.
+\item The orbits of $\{1, A, -1, -A\}$ on $\mathbb{Z}/B\mathbb{Z}$ number at most $(B+3)/4$, and the tightened Sturm bound $\frac{1}{16} d B^2$ improves Kiltz's $\frac{4}{3} d B^2$ by an exact factor of $64/3 \approx 21.33\times$ per level.
+\end{enumerate}
+\end{theorem}
+
+Exact finite-field rank calculations of $\operatorname{span}\{\theta_{\delta_z} : z \in (\mathbb{Z}/B\mathbb{Z})^d\}$ confirm $\Delta \dim(B) = (B - 1)^2/16$ to the integer for $B = 5, 17, 37$ ($\Delta \dim = 1, 16, 81$), simultaneously validating the $21.33\times$ reduction and showing that radial weights on $L_B^d$ intrinsically scale as $\Theta(d B^2)$.
+
+\section{Unrestricted Fourier Index, $\sqrt{P}$ Cutoff, and Chebyshev Extrapolation}
+\begin{theorem}[{\texttt{LHalf2Compact.UnrestrictedFourier}}]\label{thm:fourier}
+\begin{enumerate}
+\item For all integers $D \ge 1$ and $R \ge 1$, the omitted tail of Kiltz's Eq.~(D.1) satisfies
+\[
+\frac{1}{D} \sum_{j \notin [-DR,\, DR - 1]} \exp\!\left(-\frac{\pi (2j + 1)^2}{4 D^2}\right) \le 4 e^{-\pi R^2}.
+\]
+In particular, $R = \lfloor \sqrt{P} \rfloor + 2$ yields $4 e^{-\pi R^2} \le 2^{-P}$, allowing $j_i$ to range unrestrictedly over $\mathbb{Z}$ (halving Appendix~E's box dimension from $2d$ to $d$) and reducing $J = DR$ from $O(P^2)$ to $O(P)$.
+\item Kiltz's Cauchy extrapolation on $[2, 2 + 1/64]$ satisfies $(129/131)^{128} < 1/4$ but $(129/131)^{32} > 1/2$. Mapping $[1/16, 1]$ to $[-1, 1]$ via $\psi(\epsilon) = (32\epsilon - 17)/15$ maps $0 \mapsto -17/15$ and $-1/8 \mapsto -7/5$, yielding exact Chebyshev target base $\rho_0 = 17/15 + \sqrt{(17/15)^2 - 1} = 5/3$ and Bernstein ellipse parameter $\rho_{\mathrm{cheb}} = 7/5 + \sqrt{(7/5)^2 - 1} > 23/10$, so
+\[
+\frac{\rho_0}{\rho_{\mathrm{cheb}}} < \frac{50}{69} < \frac{3}{4}, \qquad \left(\frac{50}{69}\right)^3 < \frac{1}{2}, \qquad \left(\frac{\rho_0}{\rho_{\mathrm{cheb}}}\right)^{3k} \le 2^{-k} \quad \forall k \in \mathbb{N}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\section{Quadratic Binary Box Elimination and FWHT Doubling}
+\begin{theorem}[{\texttt{LHalf2Compact.BinaryQuadBox}}]\label{thm:binary}
+For $b \in \mathbb{Z}^m$, let $\Phi(b) = \sum_{i=1}^m b_i(b_i - 1)$. Then $\Phi(b) \ge 0$, $\Phi(b) = 0 \iff b \in \{0, 1\}^m$, and $\Phi(b) \ge 2$ for all $b \notin \{0, 1\}^m$. Moreover, $b \mapsto \sum_{\ell=0}^{L-1} 2^\ell b_\ell$ is a bijection $\{0,1\}^L \xrightarrow{\sim} [0, 2^L) \cap \mathbb{Z}$, and for every $P \ge 0$ and $\Lambda \ge P + m + 4$, $e^{-\pi \Lambda \Phi(b)} = 1$ on $\{0, 1\}^m$ while
+\[
+\left(\sum_{k \in \mathbb{Z}} e^{-\pi \Lambda k(k-1)}\right)^m - 2^m < 2^{-P}.
+\]
+\end{theorem}
+
+\begin{theorem}[{\texttt{LHalf2Compact.FWHTDoubling}}]\label{thm:fwht}
+For $r \in \mathbb{N}$ and $f, g : \{0,1\}^r \to \mathbb{C}$, let $\widehat{f}(\chi) = \sum_{a \in \{0,1\}^r} (-1)^{a \cdot \chi} f(a)$ and $(f *_\oplus g)(a) = \sum_{b \in \{0,1\}^r} f(a \oplus b) g(b)$. Then $\widehat{\widehat{f}} = 2^r f$ and $\widehat{f *_\oplus g} = \widehat{f} \cdot \widehat{g}$. Rescaling Kiltz's Appendix~F Eq.~(F.2) by $\widetilde{M}_\tau(h, a) = e^{-\pi\tau d_{h,a}} M_\tau(h, a)$ and $\widetilde{M}_{2\tau}(h, a) = e^{-2\pi\tau d_{h,a}} M_{2\tau}(h, a)$ (and analogously for $\widetilde{Z}$) converts both doubling recurrences into exact XOR-convolutions diagonalized pointwise by the recursive butterfly transform \texttt{fwht}, which satisfies $\texttt{fwht}\,f = \widehat{f}$ in exactly $r \cdot 2^r \le 4^r$ operations.
+\end{theorem}
+
+\section{1-Dimensional Simultaneous Plane Summation ($L_\ell[1/2, \sqrt{8}]$)}
+\begin{theorem}[{\texttt{LHalf2Compact.RateSqrtEight1D}}]\label{thm:sqrt8}
+Evaluating both plane indices $(j, k) \in [0, \ell)^2$ simultaneously on $E^4$ with shared $g$-level weight tables ($Y^2$ frequencies across $2d$ affine intervals) eliminates the 4-dimensional quotient $A_1 = E^4/K_U$ and genus-4 Siegel modular forms. With $d_8(n) = \lceil \sqrt{2}\,\mathrm{raw}(n)\rceil$ and $\mathrm{work}_8(n) = Y_8(n)^2 n^{d_8(n)} + 1$, the cost profile satisfies \texttt{Optimal (profile 2 1 0) ($\sqrt{2}$) ($\sqrt{8}$)} and $\log_2(\mathrm{work}_8(n)) / \sqrt{n \log_2 n} \to \sqrt{8} \approx 2.828 < \sqrt{12}$.
+\end{theorem}
+
+\section{The 256-Bit Structural Barrier and 512-Bit Crossover}
+Define the idealized paradigm log-cost (zero Engine~A, zero Appendix~E, zero period inflation, optimal single-level $g=1$ with lattice rank $s = 3d$, and parity cost $2^{3 c_{\mathrm{lat}} d}$):
+\[
+\mathrm{paradigmLogCost}(n, c_{\mathrm{lat}}, d) := \frac{2n}{d} + d \log_2\!\left(1 + \frac{2n}{d}\right) + 3 c_{\mathrm{lat}} d.
+\]
+
+\begin{theorem}[{\texttt{LHalf2Compact.Secp256k1Barrier}}]\label{thm:barrier}
+\begin{enumerate}
+\item For every integer $d \ge 1$ and every real $c_{\mathrm{lat}} \ge 1$, $\mathrm{paradigmLogCost}(256, c_{\mathrm{lat}}, d) > 135 > 128$.
+\item At $n = 512$ (NIST P-521, Pollard's rho $2^{256}$) and $d = 11$, $\mathrm{paradigmLogCost}(512, 1, 11) < 200 < 256$ and $\mathrm{paradigmLogCost}(512, 2, 11) < 233 < 256$.
+\item At $n = 1024$ (Pollard's rho $2^{512}$) and $d = 11$, $\mathrm{paradigmLogCost}(1024, 4, 11) < 405 < 512$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Pollard's rho & Kiltz Engine B & Binary + FWHT & Core + FWHT & Floor ($c_{\mathrm{lat}}=1$) \\
+\midrule
+256  & $2^{128.0}$  & $2^{3918.0}$  & $2^{312.8}$  & $2^{169.3}$ & $2^{136.2}$ \\
+512  & $2^{256.0}$  & $2^{5236.2}$  & $2^{445.6}$  & $2^{237.2}$ & $2^{198.2}$ \\
+1024 & $2^{512.0}$  & $2^{6876.6}$  & $2^{639.4}$  & $2^{334.3}$ & $2^{288.1}$ \\
+2048 & $2^{1024.0}$ & $2^{9188.4}$  & $2^{918.8}$  & $2^{472.7}$ & $2^{418.0}$ \\
+4096 & $2^{2048.0}$ & $2^{13342.7}$ & $2^{1320.5}$ & $2^{671.2}$ & $2^{605.7}$ \\
+\bottomrule
+\end{tabular}
+\caption{Quantitative comparison of Engine B bit operations across bit lengths $n$.}
+\end{table}
+
+\begin{remark}[Practical Security]
+Theorem~\ref{thm:barrier} demonstrates that \texttt{secp256k1} and NIST P-256 remain mathematically safe against the entire $Y^2 (\log Y)^d 2^{\Omega(d)}$ family of algorithms: threatening 256-bit curves requires either lowering the asymptotic constant below $c = 2$ or removing the $2^{\Omega(d)}$ lattice-parity exponential entirely. Conversely, our reductions pull the theoretical Engine~B crossover down from $n \approx 140{,}000$ bits into the 512-bit regime (NIST P-521).
+\end{remark}
+
+\section{Lean 4 Verification and AI Disclosure}
+All theorems in Sections~3--7 are formalized unconditionally in Lean~4 (\texttt{v4.30.0-rc2}, \texttt{-DwarningAsError=true}) in 8 modular files ($\le 260$ lines each) under \texttt{LHalf2Compact/} at \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}. Every top-level theorem depends strictly on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and \texttt{leanchecker --verbose --fresh LHalf2Compact.Main} passes with exit code~0 (13m55s).
+
+\paragraph{Disclosure of AI use.} This manuscript, the quantitative analysis, and the accompanying Lean~4 formalizations were developed with AI assistance (Antigravity / Gemini). All formal proofs in \texttt{LHalf2Compact/} and \texttt{LHalf2/} have been mechanically verified from scratch by the Lean~4 kernel and \texttt{leanchecker --fresh}.
+
+\begin{thebibliography}{9}
+\bibitem{Zhang26} K.~Zhang, \emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time}, \texttt{hexagon:2612.02490v1}, Dec.~2026; \url{https://github.com/kzoacn/math}.
+\bibitem{Kiltz26} E.~Kiltz, \emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time}, \texttt{hexagon:2612.03048v1}, Dec.~2026.
+\bibitem{Bochum26} Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, A.~Nishaburi, S.~Nooripoor, N.~Tittelbach, and E.~Wiedijk, \emph{A subexponential time algorithm for elliptic curve discrete logarithm}, IACR ePrint 2026/3187, 2026.
+\bibitem{MV13} D.~Micciancio and P.~Voulgaris, \emph{A deterministic single exponential time algorithm for most lattice problems based on Voronoi cell computations}, SIAM J.~Comput.\ \textbf{42} (2013), 1364--1391.
+\bibitem{PR7} J.~Sussman et al., \emph{Complete unconditional single-tape TM0 Lean~4 formalization of Theorem~1.2}, \url{https://github.com/kzoacn/math/pull/7}, Dec.~2026.
+\bibitem{LHalf2Repo} J.~Sussman et al., \emph{Lean~4 formalization of $L[1/2, 2]$ ECDLP and compact $o(1)$ theory}, \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}, Dec.~2026.
+\end{thebibliography}
+\end{document}

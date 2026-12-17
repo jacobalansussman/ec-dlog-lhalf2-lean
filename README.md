@@ -32,6 +32,22 @@ Every computational, analytic, number-theoretic, elliptic-net, monic-algebra-tra
 
 `LHalf2.AbelianInterface.FourfoldSumBridge` isolates the 4-dimensional abelian-scheme / genus-4 Siegel Sturm reduction bridge (Kiltz Sections 4–5, 7, 11, 17–19, 23.3–23.5 — which depend on abelian-scheme Riemann–Roch, projective normality of level-4 embeddings, faithfully flat descent along finite étale torsors, and genus-4 Siegel modular forms not yet in Mathlib `v4.30.0-rc2`) as an explicit, auditable Lean `structure` parameter rather than global axioms.
 
+### 3. Compact $o(1)$ Theory & 256-Bit Structural Barrier (`LHalf2Compact/`, 8 Unconditional Modules)
+
+In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new constant-tightening theorems and a sharp 256-bit lower-bound barrier unconditionally in Lean 4 (`leanchecker --verbose --fresh LHalf2Compact.Main`: exit 0, `13m55.2s`):
+
+- **Theorem A (`GaussianSymmetry.lean`):** Exact level $2B$ orthogonal basis of $L_B$, order-4 Gaussian rotation invariance $a_j(Az) = a_j(z)$, orbit bound $\le (B+3)/4$, and exact $64/3 \approx 21.33\times$ Sturm tightening per level.
+- **Theorem B (`UnrestrictedFourier.lean`):** Eliminates the box constraint on $j_i \in \mathbb{Z}$ (halving Appendix E's box dimension), tightens the cutoff to $R = \lfloor\sqrt{P}\rfloor + 2$, and proves Chebyshev extrapolation on $[1/16, 1]$ beats Kiltz's $[2, 2+1/64]$ Cauchy rate by $>20\times$ in degree.
+- **Theorem C1 (`BinaryQuadBox.lean`):** Exact quadratic binary penalty $\Phi(b) = \sum b_i(b_i-1)$ ($\Phi(b)=0 \iff b \in \{0,1\}^m$, tail $< 2^{-P}$ for $\Lambda \ge P+m+4$), eliminating all $2^{746}$ short-box paths of Appendix E.
+- **Theorem C2 (`FWHTDoubling.lean`):** Butterfly Fast Walsh–Hadamard Transform XOR-convolution diagonalization of Appendix F Eq. (F.2) doubling in $r \cdot 2^r$ operations instead of $4^r$.
+- **Theorem D (`RateSqrtEight1D.lean`):** 1-dimensional simultaneous plane summation over $(j,k) \in [0,\ell)^2$ with shared $g$-level weight tables ($Y^2$ frequencies, zero 4D abelian schemes), achieving `ECSolve.Specification.rate ... (√8)`.
+- **Theorem E (`Secp256k1Barrier.lean`):** Proves the idealized paradigm floor at 256 bits strictly exceeds $135 > 128$ for all $d \ge 1$ and $c_{\mathrm{lat}} \ge 1$ (`secp256k1` / NIST P-256 remain safe against this paradigm), while NIST P-521 ($n = 512$) crosses below Pollard's rho ($< 200 < 256$).
+
+### Papers (`papers/`)
+- **Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
+- **Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
+- **Full paper (pdfLaTeX source for Hexagon submission):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
+
 ## Verification Record
 
 - **Toolchain:** Lean `v4.30.0-rc2`, pinned Mathlib (`5450b53e5ddc75d46418fabb605edbf36bd0beb6`), upstream `v1-objects` from `kzoacn/math`, and `sqrt12-objects` from `kzoacn/math#7`.

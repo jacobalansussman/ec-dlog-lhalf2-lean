@@ -25,23 +25,25 @@ done
 export LEAN_PATH="$LIBS"
 
 cd "$SCRIPT_DIR"
-mkdir -p "$OUT/LHalf2"
+mkdir -p "$OUT/LHalf2" "$OUT/LHalf2Compact"
 
 python3 - <<'PY' | while read -r mod; do
 import glob, os, re
 from collections import defaultdict, deque
 
 mods = {}
-for p in sorted(glob.glob("LHalf2/*.lean")):
-    name = "LHalf2." + os.path.basename(p)[:-5]
-    mods[name] = re.findall(r"^import\s+(LHalf2\.[A-Za-z0-9_]+)", open(p).read(), re.M)
+for folder in ("LHalf2", "LHalf2Compact"):
+    for p in sorted(glob.glob(f"{folder}/*.lean")):
+        name = f"{folder}." + os.path.basename(p)[:-5]
+        mods[name] = re.findall(r"^import\s+((?:LHalf2|LHalf2Compact)\.[A-Za-z0-9_]+)", open(p).read(), re.M)
 
 indeg = {m: 0 for m in mods}
 rev = defaultdict(list)
 for m, imps in mods.items():
     for d in imps:
-        indeg[m] += 1
-        rev[d].append(m)
+        if d in mods:
+            indeg[m] += 1
+            rev[d].append(m)
 
 q = deque(sorted(m for m, deg in indeg.items() if deg == 0))
 while q:
@@ -62,4 +64,6 @@ done
 
 echo "[verify] Running leanchecker --verbose --fresh LHalf2.Theorem11"
 leanchecker --verbose --fresh LHalf2.Theorem11
-echo "[ok] LHalf2.Theorem11 verified cleanly!"
+echo "[verify] Running leanchecker --verbose --fresh LHalf2Compact.Main"
+leanchecker --verbose --fresh LHalf2Compact.Main
+echo "[ok] Both LHalf2.Theorem11 and LHalf2Compact.Main verified cleanly!"
