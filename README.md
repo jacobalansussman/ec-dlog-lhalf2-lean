@@ -46,6 +46,7 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 ### Papers (`papers/`)
 - **Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
 - **Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
+- **Full technical paper (PDF):** [`papers/compact_lhalf2_hexagon.pdf`](papers/compact_lhalf2_hexagon.pdf)
 - **Full paper (pdfLaTeX source for Hexagon submission):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
 
 ## Verification Record
