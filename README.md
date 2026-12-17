@@ -7,7 +7,7 @@ A modular, zero-cheat Lean 4 repository containing **62 verified modules** acros
 3. **`LHalf2CompactV2/` (8 modules):** Follow-up breakthroughs (Theorems F–K): $10^{1367}\times$ Level-2 WHT collapse of Monster #1 at $c = 2$, Eisenstein $A_2$ ($48\times$), parameter-free ($c_{\mathrm{lat}} = 0$) 256-bit & NIST P-384 barriers, unconditional $c = 2$ lock-in barriers, pure-$\mathbb{F}_p$ 1D plane recovery, and sub-log WHT doubling ([`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean), $z = 1 - 17{,}887{,}045/10^{10}$).
 4. **`LHalf2CompactV3/` (6 modules):** Four new unconditional theorems (Theorems L–O): unconditional 0-bridge $L[1/2, 2]$ single-sum $E^2$ collapse for `secp256k1`-family ($D = -3$ $\mathbb{Z}[\omega]$ CM) curves, zero-Siegel-modular-form Noether Normalization cusp bound ($1.21\times 10^{13} \to 26{,}112$), Paley-balanced signed binomial + Eisenstein $48^2\times$ CRT speedup, and exact Galois $\varphi(b-1)$ lower bound + $p$-adic Teichmüller obstruction.
 5. **`LHalf2CompactV4/` (4 modules):** Game 2 structural barriers closing both recursive multidimensional Weyl-sum renormalization ($\alpha < 1/2$) and indefinite/harmonic weight constructions ($\kappa < 2$) (Theorems P–Q).
-6. **`prototype/` (9 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–Q, pure $\mathbb{F}_p$ 1D plane recovery, shared recursive block-WHT engine (`wht_engine.py`), live 16-coord 4D $A_1$ WHT ladder mod 211, and live $\mathbb{F}_{277}$ single-sum `secp256k1` ($y^2 = x^3 + 7$) CM recovery.
+6. **`prototype/` (10 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–Q, pure $\mathbb{F}_p$ 1D plane recovery, shared recursive block-WHT engine (`wht_engine.py`), live 16-coord 4D $A_1$ WHT ladder mod 211, live $\mathbb{F}_{277}$ single-sum `secp256k1` ($y^2 = x^3 + 7$) CM recovery, and the Door 1 continuous complex orthant Pfaffian ODE demo.
 
 ## Overview & Scope
 
@@ -72,13 +72,14 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 - **Theorem Q (`KappaIndefiniteBarriers.lean`):** Proves the non-split Pell cone quasi-isometry $v^2 \le u_0^2(v^2 - D w^2)$, the indefinite phase + positive-damping $8L < (B-1)^2$ aliasing barrier ($\exp(-\varepsilon(v^2+w^2)) < \exp(-\varepsilon(2L))$ for all $\varepsilon > 0$), the generalized arbitrary-weight covering bound $d(B/2)^2 \le H$ for any $w : (\mathrm{Fin}\,d \to \mathbb{Z}) \to \mathbb{C}$, $\kappa\text{-}\alpha$ positivity conservation ($2\sqrt{1\cdot 1} = 2$), and multi-D hyperbolic orbit explosion.
 
 ### Executable Python Prototype Suite (`prototype/`)
-- See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part8` + `wht_engine.py`).
+- See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part9` + `wht_engine.py`).
 
 ### Papers (`papers/`)
 - **Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
 - **Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
 - **Full technical paper (PDF):** [`papers/compact_lhalf2_hexagon.pdf`](papers/compact_lhalf2_hexagon.pdf)
 - **Full paper (pdfLaTeX source for Hexagon submission):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
+- **Practical blockers & theoretical limits (Doors 1 & 2):** [`papers/practical_blockers_and_limits.md`](papers/practical_blockers_and_limits.md)
 
 ## Verification Record
 

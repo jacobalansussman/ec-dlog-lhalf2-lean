@@ -14,12 +14,14 @@ Zero-dependency pure Python 3 prototypes demonstrating Kiltz's $L[1/2, 2]$ discr
 | `part6_v2_discoveries.py` | Empirically verifies **Theorems G, H, and K**: Eisenstein $A_2$ exact $(B-1)^2/36$ rank ($48\times$ Sturm tightening), parameter-free $c_{\mathrm{lat}} = 0$ 256-bit and NIST P-384 barriers, and the `wht_engine.py` block-recursive WHT + [`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean) ($z = 1 - 17{,}887{,}045/10^{10}$) doubling comparison | ~1s |
 | `part7_secp256k1_cm_single_sum.py` | End-to-end pure-$\mathbb{F}_{277}$ verification of **Theorem L** on toy `secp256k1` ($y^2 = x^3 + 7$, $D = -3$ $\mathbb{Z}[\omega]$ CM): single 1D sum of length $\ell = 13$ on $E^2$ (zero 4D abelian varieties, zero Engine A) recovering the exact secret $x = 5$ via $-A / (2\bar{B}) \bmod \pi$ | <1s |
 | `part8_game2_barriers.py` | Empirical verification of **Theorems P & Q (`LHalf2CompactV4`)**: exact parallelotope $(1+2L)^k$ recurrence, facets-only $k!$ destruction, scale-entropy & Heisenberg floors, hyperbolic $v\cdot w$ $d \ge 2$ orbit explosion, Pell cone quasi-isometry, and $L' \ge B^2/8$ indefinite aliasing threshold | <1s |
+| `part9_continuous_orthant_ode.py` | Door 1 surprise twist: $2^{d-1}$-rank Plackett/Schläfli Pfaffian ODE computing the *continuous* complex Gaussian orthant integral $\Phi_d(\epsilon I - i\Omega)$ in $O(d^2 2^d \mathrm{poly}(P))$ time completely independent of $\epsilon$ (down to $\epsilon = 10^{-10}$, even for indefinite $\Omega$), proving the $(\log(1/\epsilon))^d$ barrier is 100% caused by the discrete lattice $\mathbb{Z}^d$ | ~1s |
 | `wht_engine.py` | Shared WHT backend implementing both iterative radix-2 butterfly FWHT and recursive axis-splitting block WHT (mirroring `wht-power-saving-lean`), plus exact XOR-convolution doubling (`xor_conv_wht`) | library |
 
 ## Quick Start
 
 ```sh
 cd prototype
+python3 part9_continuous_orthant_ode.py
 python3 part8_game2_barriers.py
 python3 part7_secp256k1_cm_single_sum.py
 python3 part6_v2_discoveries.py
