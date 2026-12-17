@@ -12,12 +12,14 @@ Zero-dependency pure Python 3 prototypes demonstrating Kiltz's $L[1/2, 2]$ discr
 | `part4_a1_level2_wht_identities.py` | Verifies the 16-coordinate Level-2 WHT differential-addition (ID-1) and 3-way triple-sum (ID-2) identities on $A_1 = E^4/K_U$ both over $\mathbb{C}$ (to $10^{-13}$) and **identically over $\mathbb{F}_{211}$** | ~3s |
 | `part5_a1_level2_wht_ladder.py` | Runs a live **16-coordinate WHT differential-addition ladder** on the non-split 4D abelian variety $A_1 = E^4 / K_U$ over $\mathbb{F}_{211}$ for $k = 2, \dots, 10$ (using `wht_engine.py`), matching direct $H_1$ evaluation on all 16 coordinates with zero $b=256$ embedding and zero $m_0 \approx 10^{19}$ torsion grid | ~1s |
 | `part6_v2_discoveries.py` | Empirically verifies **Theorems G, H, and K**: Eisenstein $A_2$ exact $(B-1)^2/36$ rank ($48\times$ Sturm tightening), parameter-free $c_{\mathrm{lat}} = 0$ 256-bit and NIST P-384 barriers, and the `wht_engine.py` block-recursive WHT + [`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean) ($z = 1 - 17{,}887{,}045/10^{10}$) doubling comparison | ~1s |
+| `part7_secp256k1_cm_single_sum.py` | End-to-end pure-$\mathbb{F}_{277}$ verification of **Theorem L** on toy `secp256k1` ($y^2 = x^3 + 7$, $D = -3$ $\mathbb{Z}[\omega]$ CM): single 1D sum of length $\ell = 13$ on $E^2$ (zero 4D abelian varieties, zero Engine A) recovering the exact secret $x = 5$ via $-A / (2\bar{B}) \bmod \pi$ | <1s |
 | `wht_engine.py` | Shared WHT backend implementing both iterative radix-2 butterfly FWHT and recursive axis-splitting block WHT (mirroring `wht-power-saving-lean`), plus exact XOR-convolution doubling (`xor_conv_wht`) | library |
 
 ## Quick Start
 
 ```sh
 cd prototype
+python3 part7_secp256k1_cm_single_sum.py
 python3 part6_v2_discoveries.py
 python3 part5_a1_level2_wht_ladder.py
 python3 part3_finite_field_1d_net.py

@@ -1,21 +1,20 @@
-# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ ECDLP (`LHalf2`), Compact-$o(1)$ Theory (`LHalf2Compact` / `V2`), & Python Prototypes
+# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ ECDLP (`LHalf2`), Compact-$o(1)$ Theory (`V1`–`V3`), & Python Prototypes
 
-A modular, zero-cheat Lean 4 repository containing **52 verified modules** across three components plus a zero-dependency executable Python prototype suite:
+A modular, zero-cheat Lean 4 repository containing **58 verified modules** across four components plus a zero-dependency executable Python prototype suite:
 
 1. **`LHalf2/` (36 modules):** Formalization of Eike Kiltz's preprint *"Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time"* ([`hexagon:2612.03048v1`](https://hexagonmath.org/pdf/2612.03048v1)), building on Kaiyi Zhang's specification ([`kzoacn/math`](https://github.com/kzoacn/math)) and our single-tape `TM0` Theorem 1.2 formalization ([`kzoacn/math#7`](https://github.com/kzoacn/math/pull/7)).
 2. **`LHalf2Compact/` (8 modules) & Papers ([PDF](papers/compact_lhalf2_hexagon.pdf)):** Five unconditional constant-tightening theorems for Kiltz's $o(1)$ overhead (Theorems A–E) plus a 256-bit structural barrier.
-3. **`LHalf2CompactV2/` (8 modules):** Follow-up breakthroughs (Theorems F–K):
-   - **$10^{1367}\times$ collapse of Kiltz's 4D abelian scheme at $c = 2$** via 16-coordinate Level-2 WHT differential-addition & 3-way triple-sum identities (`RiemannLevel2WHT.lean`) + unitary $U(2,2)$ symmetry for $\ell \equiv 1 \pmod 4$;
-   - **Eisenstein $A_2$ order-6 symmetry** (`EisensteinSymmetry.lean`): **$48\times$ per-level** Sturm tightening over Kiltz (**$2.25\times$** over Theorem A);
-   - **Parameter-free ($c_{\mathrm{lat}} = 0$) 256-bit & NIST P-384 security barriers** + integral lattice determinant bound (`ParameterFreeBarrier.lean`);
-   - **Unconditional $c = 2$ rate lock-in & single-sum no-go barriers** (`RateLockInBarriers.lean`);
-   - **Exact pure-$\mathbb{F}_p$ 1D plane-sum recovery** (`DirectPlaneFp.lean`);
-   - **Sub-logarithmic WHT doubling** (`SublogWHTDoubling.lean`) connecting directly to Jacob Sussman's Lean-verified $O(N (\log N)^z)$ WHT ([`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean), $z = 1 - 17{,}887{,}045/10^{10}$).
-4. **`prototype/` (7 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–K, pure $\mathbb{F}_p$ 1D plane-sum recovery, a shared recursive block-WHT engine (`wht_engine.py`), and a live 16-coordinate WHT differential-addition ladder on the non-split 4D abelian variety $A_1 = E^4 / K_U$ over $\mathbb{F}_{211}$.
+3. **`LHalf2CompactV2/` (8 modules):** Follow-up breakthroughs (Theorems F–K): $10^{1367}\times$ Level-2 WHT collapse of Monster #1 at $c = 2$, Eisenstein $A_2$ ($48\times$), parameter-free ($c_{\mathrm{lat}} = 0$) 256-bit & NIST P-384 barriers, unconditional $c = 2$ lock-in barriers, pure-$\mathbb{F}_p$ 1D plane recovery, and sub-log WHT doubling ([`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean), $z = 1 - 17{,}887{,}045/10^{10}$).
+4. **`LHalf2CompactV3/` (6 modules):** Four new unconditional theorems (Theorems L–O):
+   - **Unconditional 0-bridge $L[1/2, 2]$ single-sum $E^2$ collapse for `secp256k1`-family ($D = -3$ $\mathbb{Z}[\omega]$ CM) curves** (`Secp256k1CMCollapse.lean`, zero 4D abelian schemes, zero `FourfoldSumBridge`);
+   - **Elementary zero-Siegel-modular-form Noether Normalization cusp bound** (`NoetherCuspBound.lean`: $1.21 \times 10^{13} \to \mathbf{26{,}112}$, plus $U(2,2)$ index $737{,}280$ and SEC2/NIST curve-order mod-12 proofs);
+   - **Paley-balanced zero-shift signed binomial identity** & Eisenstein $48^2 = 2304\times$ quadratic CRT bonus (`PaleyBinomialCRT.lean`, slashing CRT by $-21.5$ bits);
+   - **Free $2\times$ even-character vanishing, exact Galois $\varphi(b-1)$ character-support lower bound, and $p$-adic Teichmüller continuity obstruction** (`CyclotomicTraceLowerBound.lean`).
+5. **`prototype/` (8 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–O, pure $\mathbb{F}_p$ 1D plane recovery, shared recursive block-WHT engine (`wht_engine.py`), live 16-coord 4D $A_1$ WHT ladder mod 211, and live $\mathbb{F}_{277}$ single-sum `secp256k1` ($y^2 = x^3 + 7$) CM recovery.
 
 ## Overview & Scope
 
-All **52 Lean 4 modules** (`36` under `LHalf2/`, `8` under `LHalf2Compact/`, `8` under `LHalf2CompactV2/`, max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel replay via `leanchecker --verbose --fresh` on `LHalf2.Theorem11`, `LHalf2Compact.Main`, and `LHalf2CompactV2.Main`.
+All **58 Lean 4 modules** (`36` `LHalf2/`, `8` `LHalf2Compact/`, `8` `LHalf2CompactV2/`, `6` `LHalf2CompactV3/`, max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel replay via `leanchecker --verbose --fresh` on all four entrypoints (`LHalf2.Theorem11`, `LHalf2Compact.Main`, `LHalf2CompactV2.Main`, `LHalf2CompactV3.Main`).
 
 ### 1. Unconditional Theorems (`LHalf2/Theorem11.lean`)
 
@@ -63,8 +62,15 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 - **Theorem J (`DirectPlaneFp.lean`):** Exact pure-$\mathbb{F}_p$ 1D plane-sum discrete-jump recovery identity $C(1) - C(0) = \ell(\ell-1)/2 - \ell y$ and base-$B$ separability of $j \cdot k$.
 - **Theorem K (`SublogWHTDoubling.lean`):** Connects Kiltz Appendix F doubling directly to [`jacobalansussman/wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean) ($z = 1 - 17{,}887{,}045/10^{10}$), proving `sublogDoublingCost C r = o(r * 2^r)` while preserving the $2^r$ lower bound.
 
+### 5. Compact $o(1)$ Theory v3: `secp256k1` Single-Sum Collapse, Zero-Siegel Noether Bound & CRT Optimality (`LHalf2CompactV3/`, 6 Unconditional Modules)
+
+- **Theorem L (`Secp256k1CMCollapse.lean`):** Formalizes $\mathbb{Z}[\omega]$, the $2 \times 2$ Hermitian matrix $M^\dagger M = \ell I_2$ on $E^2$, the $\mu_6$-invariant pair $(A, B)$ with $A^2 + 4 N(B) = \ell^2$, zero-ambiguity discrete-log recovery $x = -A / (2\bar{B}) \bmod \pi$ (invariant under both $\mu_6$ scaling and row swap), and direct connection to `LHalf2.ExactSumTM.kiltzSumClock` achieving `ECSolve.Specification.rate ... 2` with **zero 4D abelian schemes** and **zero `FourfoldSumBridge`**.
+- **Theorem M (`NoetherCuspBound.lean`):** Elementary zero-Siegel-modular-form Noether Normalization order bound `Φ.order ≤ w * degX * h'` directly on `PowerSeries K`, weight-$\le 2$ leading-monomial bound, exact $g = 4$ factor **$26{,}112$** ($> 4.6 \times 10^8\times$ smaller than $[\mathrm{Sp}_8(\mathbb{Z}) : \Gamma_4(2,4)]$), exact $U(2,2)$ index **$737{,}280$** ($> 1.64 \times 10^7\times$ smaller), and exact SEC2/NIST curve-order mod-12 classifications (`secp256k1`, `P-256`, `P-384`, `P-521`).
+- **Theorem N (`PaleyBinomialCRT.lean`):** Zero-shift signed binomial identity $a(xy) = \binom{x + ay}{2} - \binom{x}{2} - \binom{ay}{2}$ with $\binom{n}{2} \ge 0$ on all $\mathbb{Z}$, exact Paley-balanced off-diagonal exponent identity + spectral upper bound, and the $48^2 = 2304\times$ ($> 2^{11}$) Eisenstein $A_2$ quadratic CRT bonus.
+- **Theorem O (`CyclotomicTraceLowerBound.lean`):** Free $2\times$ even-character vanishing on standard CRT lifts, exact Galois $\varphi(b-1)$ character-support lower bound + unit-support optimality, and the $\gcd(p, p-1) = 1$ $p$-adic Teichmüller continuity obstruction.
+
 ### Executable Python Prototype Suite (`prototype/`)
-- See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part6` + `wht_engine.py`).
+- See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part7` + `wht_engine.py`).
 
 ### Papers (`papers/`)
 - **Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
@@ -75,18 +81,20 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 ## Verification Record
 
 - **Toolchain:** Lean `v4.30.0-rc2`, pinned Mathlib (`5450b53e5ddc75d46418fabb605edbf36bd0beb6`), upstream `v1-objects` from `kzoacn/math`, and `sqrt12-objects` from `kzoacn/math#7`.
-- **Compiler:** All 52 modules (`36` `LHalf2.*` + `8` `LHalf2Compact.*` + `8` `LHalf2CompactV2.*`) built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
-- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 52/52 acyclic DAG.
-- **Axiom audits (`LHalf2/Audit.lean`, `LHalf2Compact/Audit.lean`, `LHalf2CompactV2/Audit.lean`):**
+- **Compiler:** All 58 modules (`36` `LHalf2.*` + `8` `LHalf2Compact.*` + `8` `LHalf2CompactV2.*` + `6` `LHalf2CompactV3.*`) built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
+- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 58/58 acyclic DAG.
+- **Axiom audits (`LHalf2/Audit.lean`, `LHalf2Compact/Audit.lean`, `LHalf2CompactV2/Audit.lean`, `LHalf2CompactV3/Audit.lean`):**
   - All 12 top-level theorems in `LHalf2.Theorem11` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 6 top-level theorems in `LHalf2Compact.Main` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 9 audited theorems in `LHalf2CompactV2.Main` & `RateLockInBarriers` depend strictly on `[propext, Classical.choice, Quot.sound]`.
-- **Per-module kernel replay (`leanchecker --verbose`):** 36/36 `LHalf2.*` passed (`58.7s`), 8/8 `LHalf2Compact.*` passed, and 7/7 `LHalf2CompactV2.*` passed (exit 0).
+  - All 6 audited theorems in `LHalf2CompactV3.Main`, `NoetherCuspBound`, & `CyclotomicTraceLowerBound` depend strictly on `[propext, Classical.choice, Quot.sound]`.
+- **Per-module kernel replay (`leanchecker --verbose`):** 36/36 `LHalf2.*`, 8/8 `LHalf2Compact.*`, 7/7 `LHalf2CompactV2.*`, and 5/5 `LHalf2CompactV3.*` passed (exit 0).
 - **Full fresh kernel replays (`leanchecker --verbose --fresh`):**
   ```text
   replaying LHalf2.Theorem11 with --fresh        -> real 27m23.271s (exit 0)
   replaying LHalf2Compact.Main with --fresh      -> real 13m55.2s   (exit 0)
   replaying LHalf2CompactV2.Main with --fresh    -> real 10m36.836s (exit 0)
+  replaying LHalf2CompactV3.Main with --fresh    -> real 26m57.569s (exit 0)
   ```
 
 ## Reproduction

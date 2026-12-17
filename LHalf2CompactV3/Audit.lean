@@ -1,0 +1,8 @@
+import LHalf2CompactV3.Main
+
+#print axioms LHalf2CompactV3.Main.theorem_L_secp256k1_cm_collapse
+#print axioms LHalf2CompactV3.Main.theorem_M_noether_cusp_and_u22
+#print axioms LHalf2CompactV3.Main.theorem_N_paley_binomial_crt
+#print axioms LHalf2CompactV3.Main.theorem_O_cyclotomic_trace_and_padic
+#print axioms LHalf2CompactV3.NoetherCuspBound.weight_le_two_order_bound
+#print axioms LHalf2CompactV3.CyclotomicTraceLowerBound.teichmuller_not_padic_continuous
