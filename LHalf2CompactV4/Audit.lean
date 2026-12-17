@@ -1,0 +1,8 @@
+import LHalf2CompactV4.Main
+
+#print axioms LHalf2CompactV4.Main.theorem_P_alpha_barriers
+#print axioms LHalf2CompactV4.Main.theorem_Q1_pell_and_indefinite_aliasing
+#print axioms LHalf2CompactV4.Main.theorem_Q2_arbitrary_weight_and_conservation
+#print axioms LHalf2CompactV4.AlphaWeylBarriers.Tfac_closed_form
+#print axioms LHalf2CompactV4.AlphaWeylBarriers.heisenberg_giant_step_pow
+#print axioms LHalf2CompactV4.KappaIndefiniteBarriers.pell_cone_quasi_isometry_real
