@@ -1,10 +1,13 @@
-# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ Elliptic Curve Discrete Logarithms (`LHalf2`)
+# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ ECDLP (`LHalf2`) & Compact-$o(1)$ Theory (`LHalf2Compact`)
 
-A modular, zero-cheat Lean 4 formalization of Eike Kiltz's preprint *"Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time"* ([`hexagon:2612.03048v1`](https://hexagonmath.org/pdf/2612.03048v1)), building directly on top of Kaiyi Zhang's Lean 4 specification ([`kzoacn/math`](https://github.com/kzoacn/math)) and our single-tape `TM0` Theorem 1.2 formalization ([`kzoacn/math#7`](https://github.com/kzoacn/math/pull/7)).
+A modular, zero-cheat Lean 4 repository containing **44 verified modules** across two components:
+
+1. **`LHalf2/` (36 modules):** Formalization of Eike Kiltz's preprint *"Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time"* ([`hexagon:2612.03048v1`](https://hexagonmath.org/pdf/2612.03048v1)), building on Kaiyi Zhang's specification ([`kzoacn/math`](https://github.com/kzoacn/math)) and our single-tape `TM0` Theorem 1.2 formalization ([`kzoacn/math#7`](https://github.com/kzoacn/math/pull/7)).
+2. **`LHalf2Compact/` (8 modules) & Papers ([PDF](papers/compact_lhalf2_hexagon.pdf)):** Five new unconditional constant-tightening theorems for Kiltz's $o(1)$ overhead (collapsing Engine B at 256 bits from $2^{3918}$ to $2^{313}$ / $2^{169}$ and pulling the crossover vs. Pollard's rho down to NIST P-521) plus a formal 256-bit structural barrier proving `secp256k1` and NIST P-256 remain safe against this entire paradigm.
 
 ## Overview & Scope
 
-All **36 Lean 4 modules** under `LHalf2/` (max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel verification via `leanchecker --verbose --fresh LHalf2.Theorem11`.
+All **44 Lean 4 modules** (`36` under `LHalf2/`, `8` under `LHalf2Compact/`, max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel replay via `leanchecker --verbose --fresh` on both `LHalf2.Theorem11` and `LHalf2Compact.Main`.
 
 ### 1. Unconditional Theorems (`LHalf2/Theorem11.lean`)
 
@@ -52,19 +55,17 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 ## Verification Record
 
 - **Toolchain:** Lean `v4.30.0-rc2`, pinned Mathlib (`5450b53e5ddc75d46418fabb605edbf36bd0beb6`), upstream `v1-objects` from `kzoacn/math`, and `sqrt12-objects` from `kzoacn/math#7`.
-- **Compiler:** All 36 `LHalf2.*` modules built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
-- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 36/36 acyclic DAG.
-- **Axiom audit (`LHalf2/Audit.lean`):**
-  All 12 top-level theorems in `LHalf2.Theorem11` depend strictly on `[propext, Classical.choice, Quot.sound]`.
-- **Per-module kernel replay (`leanchecker --verbose LHalf2.<Mod>`):** 36 / 36 passed (`58.7s`, exit 0).
-- **Full fresh kernel replay (`leanchecker --verbose --fresh LHalf2.Theorem11`):**
+- **Compiler:** All 44 modules (`36` `LHalf2.*` + `8` `LHalf2Compact.*`) built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
+- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 44/44 acyclic DAG.
+- **Axiom audits (`LHalf2/Audit.lean` & `LHalf2Compact/Audit.lean`):**
+  - All 12 top-level theorems in `LHalf2.Theorem11` depend strictly on `[propext, Classical.choice, Quot.sound]`.
+  - All 6 top-level theorems in `LHalf2Compact.Main` depend strictly on `[propext, Classical.choice, Quot.sound]`.
+- **Per-module kernel replay (`leanchecker --verbose`):** 36/36 `LHalf2.*` passed (`58.7s`, exit 0) and 8/8 `LHalf2Compact.*` passed (exit 0).
+- **Full fresh kernel replays (`leanchecker --verbose --fresh`):**
   ```text
-  replaying LHalf2.Theorem11 with --fresh
-  real 27m23.271s
-  user 27m13.051s
-  sys  0m9.221s
+  replaying LHalf2.Theorem11 with --fresh      -> real 27m23.271s (exit 0)
+  replaying LHalf2Compact.Main with --fresh    -> real 13m55.2s   (exit 0)
   ```
-  (exit 0).
 
 ## Reproduction
 
