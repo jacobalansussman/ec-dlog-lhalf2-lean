@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and verify all 36 LHalf2 Lean 4 modules in topological order.
+# Build and verify all 52 Lean 4 modules (36 LHalf2 + 8 LHalf2Compact + 8 LHalf2CompactV2) in topological order.
 #
 # Usage:
 #   ./build_lhalf2.sh <MATHLIB_PACKAGES_DIR> <V1_OBJECTS_DIR> <SQRT12_OBJECTS_DIR> <OUT_OBJECTS_DIR> [JOBS]
@@ -25,17 +25,17 @@ done
 export LEAN_PATH="$LIBS"
 
 cd "$SCRIPT_DIR"
-mkdir -p "$OUT/LHalf2" "$OUT/LHalf2Compact"
+mkdir -p "$OUT/LHalf2" "$OUT/LHalf2Compact" "$OUT/LHalf2CompactV2"
 
 python3 - <<'PY' | while read -r mod; do
 import glob, os, re
 from collections import defaultdict, deque
 
 mods = {}
-for folder in ("LHalf2", "LHalf2Compact"):
+for folder in ("LHalf2", "LHalf2Compact", "LHalf2CompactV2"):
     for p in sorted(glob.glob(f"{folder}/*.lean")):
         name = f"{folder}." + os.path.basename(p)[:-5]
-        mods[name] = re.findall(r"^import\s+((?:LHalf2|LHalf2Compact)\.[A-Za-z0-9_]+)", open(p).read(), re.M)
+        mods[name] = re.findall(r"^import\s+((?:LHalf2|LHalf2Compact|LHalf2CompactV2)\.[A-Za-z0-9_]+)", open(p).read(), re.M)
 
 indeg = {m: 0 for m in mods}
 rev = defaultdict(list)
@@ -66,4 +66,6 @@ echo "[verify] Running leanchecker --verbose --fresh LHalf2.Theorem11"
 leanchecker --verbose --fresh LHalf2.Theorem11
 echo "[verify] Running leanchecker --verbose --fresh LHalf2Compact.Main"
 leanchecker --verbose --fresh LHalf2Compact.Main
-echo "[ok] Both LHalf2.Theorem11 and LHalf2Compact.Main verified cleanly!"
+echo "[verify] Running leanchecker --verbose --fresh LHalf2CompactV2.Main"
+leanchecker --verbose --fresh LHalf2CompactV2.Main
+echo "[ok] LHalf2.Theorem11, LHalf2Compact.Main, and LHalf2CompactV2.Main all verified cleanly!"

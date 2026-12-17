@@ -1,0 +1,11 @@
+import LHalf2CompactV2.Main
+
+#print axioms LHalf2CompactV2.Main.theorem_F1_riemann_level2_wht
+#print axioms LHalf2CompactV2.Main.theorem_F2_nullwerte_and_unitary
+#print axioms LHalf2CompactV2.Main.theorem_G_eisenstein_48x
+#print axioms LHalf2CompactV2.Main.theorem_H_parameter_free_barriers
+#print axioms LHalf2CompactV2.Main.theorem_H2_lattice_determinant
+#print axioms LHalf2CompactV2.Main.theorem_I_rate_lockin_barriers
+#print axioms LHalf2CompactV2.Main.theorem_J_direct_plane_fp
+#print axioms LHalf2CompactV2.Main.theorem_K_sublog_wht_doubling
+#print axioms LHalf2CompactV2.RateLockInBarriers.one_dim_covering_lb_of_weight_sum
