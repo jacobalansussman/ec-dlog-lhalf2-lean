@@ -84,11 +84,13 @@ Parameterizes OpenAI's December 2026 `openai/math` ATG theorems (families 382 & 
 - See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part9` + `wht_engine.py`).
 
 ### Papers (`papers/`)
-- **Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
-- **Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
-- **Full technical paper (PDF):** [`papers/compact_lhalf2_hexagon.pdf`](papers/compact_lhalf2_hexagon.pdf)
-- **Full paper (pdfLaTeX source for Hexagon submission):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
-- **Practical blockers & theoretical limits (Doors 1 & 2):** [`papers/practical_blockers_and_limits.md`](papers/practical_blockers_and_limits.md)
+- **Paper 1 — Abbreviated overview:** [`papers/compact_lhalf2_abbreviated.md`](papers/compact_lhalf2_abbreviated.md)
+- **Paper 1 — Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
+- **Paper 1 — Full technical paper (PDF):** [`papers/compact_lhalf2_hexagon.pdf`](papers/compact_lhalf2_hexagon.pdf)
+- **Paper 1 — pdfLaTeX source (Hexagon):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
+- **Paper 2 — Collapsing Engine A, Parameter-Free Security, Barriers Beyond $c = 2$, & ATG Defense (PDF):** [`papers/paper2_ecdlp_barriers_hexagon.pdf`](papers/paper2_ecdlp_barriers_hexagon.pdf)
+- **Paper 2 — pdfLaTeX source (Hexagon):** [`papers/paper2_ecdlp_barriers_hexagon.tex`](papers/paper2_ecdlp_barriers_hexagon.tex)
+- **Practical blockers & theoretical limits (Doors 1 & 2 notes):** [`papers/practical_blockers_and_limits.md`](papers/practical_blockers_and_limits.md)
 
 ## Verification Record
 
