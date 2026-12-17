@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build and verify all 36 LHalf2 Lean 4 modules in topological order.
+#
+# Usage:
+#   ./build_lhalf2.sh <MATHLIB_PACKAGES_DIR> <V1_OBJECTS_DIR> <SQRT12_OBJECTS_DIR> <OUT_OBJECTS_DIR> [JOBS]
+
+if [ "$#" -lt 4 ]; then
+  echo "Usage: $0 <MATHLIB_PACKAGES_DIR> <V1_OBJECTS_DIR> <SQRT12_OBJECTS_DIR> <OUT_OBJECTS_DIR> [JOBS]" >&2
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PACKAGES="$1"
+V1="$2"
+SQRT12="$3"
+OUT="$4"
+JOBS="${5:-4}"
+
+LIBS="$OUT:$SQRT12:$V1"
+for d in "$PACKAGES"/*/.lake/build/lib/lean; do
+  LIBS="$LIBS:$d"
+done
+export LEAN_PATH="$LIBS"
+
+cd "$SCRIPT_DIR"
+mkdir -p "$OUT/LHalf2"
+
+python3 - <<'PY' | while read -r mod; do
+import glob, os, re
+from collections import defaultdict, deque
+
+mods = {}
+for p in sorted(glob.glob("LHalf2/*.lean")):
+    name = "LHalf2." + os.path.basename(p)[:-5]
+    mods[name] = re.findall(r"^import\s+(LHalf2\.[A-Za-z0-9_]+)", open(p).read(), re.M)
+
+indeg = {m: 0 for m in mods}
+rev = defaultdict(list)
+for m, imps in mods.items():
+    for d in imps:
+        indeg[m] += 1
+        rev[d].append(m)
+
+q = deque(sorted(m for m, deg in indeg.items() if deg == 0))
+while q:
+    u = q.popleft()
+    print(u)
+    for v in sorted(rev[u]):
+        indeg[v] -= 1
+        if indeg[v] == 0:
+            q.append(v)
+PY
+  rel="${mod//.//}"
+  target="$OUT/${rel}.olean"
+  if [ ! -f "$target" ]; then
+    echo "[build] $mod"
+    lean -j "$JOBS" -DwarningAsError=true -o "$target" "${rel}.lean"
+  fi
+done
+
+echo "[verify] Running leanchecker --verbose --fresh LHalf2.Theorem11"
+leanchecker --verbose --fresh LHalf2.Theorem11
+echo "[ok] LHalf2.Theorem11 verified cleanly!"
