@@ -1,17 +1,18 @@
-# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ ECDLP (`LHalf2`), Compact-$o(1)$ Theory (`V1`–`V4`), & Python Prototypes
+# Lean 4 (`v4.30.0-rc2`) Formalization of $L[1/2, 2]$ ECDLP (`LHalf2`), Compact-$o(1)$ Theory (`V1`–`V4`), ATG ECC Defense (`ATGDefense`), & Python Prototypes
 
-A modular, zero-cheat Lean 4 repository containing **62 verified modules** across five components plus a zero-dependency executable Python prototype suite:
+A modular, zero-cheat Lean 4 repository containing **67 verified modules** across six components plus a zero-dependency executable Python prototype suite:
 
 1. **`LHalf2/` (36 modules):** Formalization of Eike Kiltz's preprint *"Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time"* ([`hexagon:2612.03048v1`](https://hexagonmath.org/pdf/2612.03048v1)), building on Kaiyi Zhang's specification ([`kzoacn/math`](https://github.com/kzoacn/math)) and our single-tape `TM0` Theorem 1.2 formalization ([`kzoacn/math#7`](https://github.com/kzoacn/math/pull/7)).
 2. **`LHalf2Compact/` (8 modules) & Papers ([PDF](papers/compact_lhalf2_hexagon.pdf)):** Five unconditional constant-tightening theorems for Kiltz's $o(1)$ overhead (Theorems A–E) plus a 256-bit structural barrier.
 3. **`LHalf2CompactV2/` (8 modules):** Follow-up breakthroughs (Theorems F–K): $10^{1367}\times$ Level-2 WHT collapse of Monster #1 at $c = 2$, Eisenstein $A_2$ ($48\times$), parameter-free ($c_{\mathrm{lat}} = 0$) 256-bit & NIST P-384 barriers, unconditional $c = 2$ lock-in barriers, pure-$\mathbb{F}_p$ 1D plane recovery, and sub-log WHT doubling ([`wht-power-saving-lean`](https://github.com/jacobalansussman/wht-power-saving-lean), $z = 1 - 17{,}887{,}045/10^{10}$).
 4. **`LHalf2CompactV3/` (6 modules):** Four new unconditional theorems (Theorems L–O): unconditional 0-bridge $L[1/2, 2]$ single-sum $E^2$ collapse for `secp256k1`-family ($D = -3$ $\mathbb{Z}[\omega]$ CM) curves, zero-Siegel-modular-form Noether Normalization cusp bound ($1.21\times 10^{13} \to 26{,}112$), Paley-balanced signed binomial + Eisenstein $48^2\times$ CRT speedup, and exact Galois $\varphi(b-1)$ lower bound + $p$-adic Teichmüller obstruction.
 5. **`LHalf2CompactV4/` (4 modules):** Game 2 structural barriers closing both recursive multidimensional Weyl-sum renormalization ($\alpha < 1/2$) and indefinite/harmonic weight constructions ($\kappa < 2$) (Theorems P–Q).
-6. **`prototype/` (10 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–Q, pure $\mathbb{F}_p$ 1D plane recovery, shared recursive block-WHT engine (`wht_engine.py`), live 16-coord 4D $A_1$ WHT ladder mod 211, live $\mathbb{F}_{277}$ single-sum `secp256k1` ($y^2 = x^3 + 7$) CM recovery, and the Door 1 continuous complex orthant Pfaffian ODE demo.
+6. **`ATGDefense/` (5 modules):** Formal cryptographic defense theorems (Theorems R–T) deriving ECC hardness barriers from OpenAI's December 2026 Arithmetic Tensor Geometry (`openai/math`, families 382 & 383 — parameterized as explicit, zero-global-axiom Lean hypotheses): `ClassicalABC` $\implies$ exact Szpiro bound & polylogarithmic Xedni/$L[1/3]$ lifting wall; dual-error wire-perimeter lower bounds for EC addition & Semaev summation tensors; and period irrationality-exponent-2 resilience against Liouville CF jumps & multi-period alignment.
+7. **`prototype/` (10 Python 3 scripts, zero external dependencies):** Live black-box Section 16/20/21 discrete-log recovery on 16 real curves, empirical verification of Theorems A–Q, pure $\mathbb{F}_p$ 1D plane recovery, shared recursive block-WHT engine (`wht_engine.py`), live 16-coord 4D $A_1$ WHT ladder mod 211, live $\mathbb{F}_{277}$ single-sum `secp256k1` ($y^2 = x^3 + 7$) CM recovery, and the Door 1 continuous complex orthant Pfaffian ODE demo.
 
 ## Overview & Scope
 
-All **62 Lean 4 modules** (`36` `LHalf2/`, `8` `LHalf2Compact/`, `8` `LHalf2CompactV2/`, `6` `LHalf2CompactV3/`, `4` `LHalf2CompactV4/`, max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel replay via `leanchecker --verbose --fresh` on all five entrypoints (`LHalf2.Theorem11`, `LHalf2Compact.Main`, `LHalf2CompactV2.Main`, `LHalf2CompactV3.Main`, `LHalf2CompactV4.Main`).
+All **67 Lean 4 modules** (`36` `LHalf2/`, `8` `LHalf2Compact/`, `8` `LHalf2CompactV2/`, `6` `LHalf2CompactV3/`, `4` `LHalf2CompactV4/`, `5` `ATGDefense/`, max module length 299 lines) compile cleanly with `-DwarningAsError=true`, **zero `sorry`**, **zero custom global `axiom`**, **zero `unsafe`**, **zero `implemented_by`**, and **zero `native_decide`**, and pass independent from-scratch kernel replay via `leanchecker --verbose --fresh` on all six entrypoints (`LHalf2.Theorem11`, `LHalf2Compact.Main`, `LHalf2CompactV2.Main`, `LHalf2CompactV3.Main`, `LHalf2CompactV4.Main`, `ATGDefense.Main`).
 
 ### 1. Unconditional Theorems (`LHalf2/Theorem11.lean`)
 
@@ -71,6 +72,14 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 - **Theorem P (`AlphaWeylBarriers.lean`):** Proves the exact parallelotope facet-peeling recurrence $T_{\mathrm{full}}(k, L) = (1 + 2L)^k$, facets-only $k!$ destruction $2^k k! \binom{L}{k} \le T_{\mathrm{fac}}(k, L)$, fixed-order peeling equivalence $T_{\mathrm{peel}}(L, k, L) = (1 + 2L)^k$, universal scale-entropy conservation $M^{d \log_M (\log_2 Y)} = (\log_2 Y)^d$, and the Heisenberg giant-step floor $e \le c / \ln c$.
 - **Theorem Q (`KappaIndefiniteBarriers.lean`):** Proves the non-split Pell cone quasi-isometry $v^2 \le u_0^2(v^2 - D w^2)$, the indefinite phase + positive-damping $8L < (B-1)^2$ aliasing barrier ($\exp(-\varepsilon(v^2+w^2)) < \exp(-\varepsilon(2L))$ for all $\varepsilon > 0$), the generalized arbitrary-weight covering bound $d(B/2)^2 \le H$ for any $w : (\mathrm{Fin}\,d \to \mathbb{Z}) \to \mathbb{C}$, $\kappa\text{-}\alpha$ positivity conservation ($2\sqrt{1\cdot 1} = 2$), and multi-D hyperbolic orbit explosion.
 
+### 7. Arithmetic Tensor Geometry (ATG) ECC Defense Theorems (`ATGDefense/`, 5 Modules, Zero Global Axioms)
+
+Parameterizes OpenAI's December 2026 `openai/math` ATG theorems (families 382 & 383) as explicit, zero-axiom Lean `structure` hypotheses — cleanly separated from our unconditional `LHalf2Compact`–`V4` proofs:
+
+- **Theorem R (`ABCToSzpiroAndXedni.lean`):** Proves OpenAI's `ClassicalABC` (`EffectiveABCHyp`, family 383) implies the exact Szpiro discriminant inequality $\Delta_0^{1-5\varepsilon} < C\,\mathrm{rad}(\Delta_0)^{6(1+\varepsilon)}$ (exponent $\to 6^+$) on minimal Weierstrass curves, plus the Mordell–Weil height-ellipsoid bound $(2\lfloor\sqrt{T/\lambda_1}\rfloor+1)^r$ placing degree-10 `secp256k1` lifts $>210$ bits short of $2^{256}$ (closing Xedni / $L[1/3]$ lifting).
+- **Theorem S (`WirePerimeterECCDefense.lean`):** Formalizes OpenAI's 2D wire-perimeter geometry (equilateral triangle $= 3/2$, square $= 2$, regular $k$-gon $= k\sin(\pi/k)$) and proves that under `ATGWireLowerBoundHyp` (family 382, allowing simultaneous relative Euclidean error + $2^q$-divisible arithmetic error), 3-register EC addition $(P,Q,P+Q)$ requires wire capacity $\ge (\frac{3}{2}-\delta)n$ ($> \frac{5}{4}n > n$), 4-register $E^4$ couplings require $\ge (2-\delta)n$, and $k$-register Semaev summation couplings require $\ge (k\sin(\pi/k)-\delta)n$.
+- **Theorem T (`PeriodIrrationalityDefense.lean`):** Proves OpenAI's period irrationality exponent 2 (`IrrationalityExpTwo`, family 382) rules out Liouville giant-step continued-fraction jumps on elliptic periods ($q_{k+1} < c^{-1} q_k^{1+\varepsilon}$, exact tower bound $q_k \le (M q_0)^{\beta^k}$), and `SimultaneousPeriodDiophantine` forces an exponential-in-$d$ denominator wall $q \ge (c/\delta)^{d/2}$ for simultaneous $d$-period alignment.
+
 ### Executable Python Prototype Suite (`prototype/`)
 - See [`prototype/README.md`](prototype/README.md) for runnable zero-dependency Python 3 scripts (`part1`–`part9` + `wht_engine.py`).
 
@@ -84,15 +93,16 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
 ## Verification Record
 
 - **Toolchain:** Lean `v4.30.0-rc2`, pinned Mathlib (`5450b53e5ddc75d46418fabb605edbf36bd0beb6`), upstream `v1-objects` from `kzoacn/math`, and `sqrt12-objects` from `kzoacn/math#7`.
-- **Compiler:** All 62 modules (`36` `LHalf2.*` + `8` `LHalf2Compact.*` + `8` `LHalf2CompactV2.*` + `6` `LHalf2CompactV3.*` + `4` `LHalf2CompactV4.*`) built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
-- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 62/62 acyclic DAG.
-- **Axiom audits (`LHalf2/Audit.lean`, `LHalf2Compact/Audit.lean`, `LHalf2CompactV2/Audit.lean`, `LHalf2CompactV3/Audit.lean`, `LHalf2CompactV4/Audit.lean`):**
+- **Compiler:** All 67 modules (`36` `LHalf2.*` + `8` `LHalf2Compact.*` + `8` `LHalf2CompactV2.*` + `6` `LHalf2CompactV3.*` + `4` `LHalf2CompactV4.*` + `5` `ATGDefense.*`) built with `-DwarningAsError=true` (0 errors, 0 warnings; no `.olean` binaries committed).
+- **Hygiene audit:** 0 occurrences of `sorry`, custom global `axiom`, `unsafe`, `implemented_by`, or `native_decide`; 67/67 acyclic DAG.
+- **Axiom audits (`*/Audit.lean` across all 6 components):**
   - All 12 top-level theorems in `LHalf2.Theorem11` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 6 top-level theorems in `LHalf2Compact.Main` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 9 audited theorems in `LHalf2CompactV2.Main` & `RateLockInBarriers` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 6 audited theorems in `LHalf2CompactV3.Main`, `NoetherCuspBound`, & `CyclotomicTraceLowerBound` depend strictly on `[propext, Classical.choice, Quot.sound]`.
   - All 6 audited theorems in `LHalf2CompactV4.Main`, `AlphaWeylBarriers`, & `KappaIndefiniteBarriers` depend strictly on `[propext, Classical.choice, Quot.sound]`.
-- **Per-module kernel replay (`leanchecker --verbose`):** 36/36 `LHalf2.*`, 8/8 `LHalf2Compact.*`, 7/7 `LHalf2CompactV2.*`, 5/5 `LHalf2CompactV3.*`, and 3/3 `LHalf2CompactV4.*` passed (exit 0).
+  - All 6 audited theorems in `ATGDefense.Main`, `ABCToSzpiroAndXedni`, & `PeriodIrrationalityDefense` depend strictly on `[propext, Classical.choice, Quot.sound]`.
+- **Per-module kernel replay (`leanchecker --verbose`):** 36/36 `LHalf2.*`, 8/8 `LHalf2Compact.*`, 7/7 `LHalf2CompactV2.*`, 5/5 `LHalf2CompactV3.*`, 3/3 `LHalf2CompactV4.*`, and 4/4 `ATGDefense.*` passed (exit 0).
 - **Full fresh kernel replays (`leanchecker --verbose --fresh`):**
   ```text
   replaying LHalf2.Theorem11 with --fresh        -> real 27m23.271s (exit 0)
@@ -100,6 +110,7 @@ In addition to formalizing `2612.03048v1`, `LHalf2Compact/` proves five new cons
   replaying LHalf2CompactV2.Main with --fresh    -> real 10m36.836s (exit 0)
   replaying LHalf2CompactV3.Main with --fresh    -> real 26m57.569s (exit 0)
   replaying LHalf2CompactV4.Main with --fresh    -> real 10m6.221s (exit 0)
+  replaying ATGDefense.Main with --fresh         -> real 8m21.121s (exit 0)
   ```
 
 ## Reproduction

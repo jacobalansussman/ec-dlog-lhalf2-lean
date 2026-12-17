@@ -1,0 +1,8 @@
+import ATGDefense.Main
+
+#print axioms ATGDefense.Main.theorem_R_abc_szpiro_and_xedni
+#print axioms ATGDefense.Main.theorem_S_atg_wire_perimeter_defense
+#print axioms ATGDefense.Main.theorem_T_period_irrationality_defense
+#print axioms ATGDefense.ABCToSzpiroAndXedni.abc_implies_szpiro_exponent
+#print axioms ATGDefense.cf_convergent_tower_bound
+#print axioms ATGDefense.simultaneous_period_alignment_denom_lb
