@@ -10,7 +10,7 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 
-\geometry{margin=0.92in}
+\geometry{margin=0.90in}
 \emergencystretch=3em
 
 \hypersetup{
@@ -18,7 +18,7 @@
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
   urlcolor=blue!60!black,
-  pdftitle={Collapsing the 4D Abelian Scheme, Parameter-Free Security of 256- and 384-Bit Curves, and Structural Barriers Beyond L[1/2, 2] for Prime-Field ECDLP},
+  pdftitle={Subexponential Elliptic and Hyperelliptic Discrete Logarithms Beyond the 4D Abelian Scheme: Parameter-Free Security, Unified CM Collapse, Genus-2 Real Multiplication, and Structural Barriers},
   pdfauthor={Jacob Sussman}
 }
 
@@ -42,146 +42,195 @@
 \newcommand{\WHT}{\mathrm{WHT}}
 \newcommand{\Vol}{\mathrm{Vol}}
 \newcommand{\diag}{\mathrm{diag}}
+\newcommand{\lcm}{\mathrm{lcm}}
 
-\title{\textbf{Collapsing the 4D Abelian Scheme, Parameter-Free Security of 256- and 384-Bit Curves, and Structural Barriers Beyond $L[1/2, 2]$ for Prime-Field ECDLP}}
+\title{\textbf{Subexponential Elliptic and Hyperelliptic Discrete Logarithms Beyond the 4D Abelian Scheme: Parameter-Free Security, Unified CM Collapse, Genus-2 Real Multiplication, and Structural Barriers}}
 \author{Jacob Sussman\\
 \small Independent Researcher\\
-\small \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}}
-\date{December 17, 2026}
+\small \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}\\
+\small \url{https://github.com/jacobalansussman/ec-dlog-palomar}}
+\date{December 18, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Building on our earlier machine-verified $o(1)$ audit of Eike Kiltz's $L_\ell[1/2, 2]$ elliptic curve discrete logarithm (ECDLP) algorithm (\texttt{hexagon:2612.03048v1}) and Kaiyi Zhang's deterministic $L_q[1/2, \sqrt{12}]$ algorithm (\texttt{hexagon:2612.02490v1}), we present fifteen new unconditional Lean~4 theorems (Theorems~F--T across 23 new modules, bringing our repository to 67 modules, all verified with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom global axioms, and independent \texttt{leanchecker --verbose --fresh} replay) together with a ten-script, zero-dependency Python~3 executable prototype suite tested on real prime-order curves.
+Following Kaiyi Zhang's deterministic $L_q[1/2, \sqrt{12}]$ elliptic curve discrete logarithm (ECDLP) algorithm (\texttt{hexagon:2612.02490v1}) and Eike Kiltz's $L_\ell[1/2, 2]$ fourfold odd-theta refinement (\texttt{hexagon:2612.03048v1}), we present a self-contained analytical, computational, and machine-verified investigation of the mathematical floor, generalizations, and hard limits of subexponential theta-summation algorithms for discrete logarithms and integer factoring. All results are formalized unconditionally in Lean~4 across two companion open-source repositories---67 modules on Lean~\texttt{v4.30.0-rc2} (\texttt{ec-dlog-lhalf2-lean}) and 69 modules on Lean~\texttt{v4.37.0} with the \texttt{module} system (\texttt{ec-dlog-palomar}), all compiling with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom global axioms, and independent \texttt{leanchecker --verbose --fresh} replay---and backed by twelve zero-dependency Python~3 verification scripts tested on real prime-order curves.
 
-Our contributions span four directions:
-\textbf{(1)~Engine~A Collapse at $c = 2$:} Two explicit 16-coordinate Level-2 Walsh--Hadamard Transform (WHT) identities on $A_1 = E^4/K_U$ eliminate Kiltz's $b = 256$ embedding, $a_* = 49$ Koszul tensor, and $m_0 \approx 10^{19}$ torsion grid, collapsing the Siegel index from $10^{1380}$ to $1.21 \times 10^{13}$; an elementary five-step Noether normalization proof eliminates genus-4 Siegel modular forms altogether, reducing the cusp bound to $K_0 \le 26{,}112\, h'$ (and to $U(2,2)$ index $737{,}280$, $K_0 \lesssim 512\, h'$ whenever $\ell \equiv 1 \pmod 4$, covering \texttt{secp256k1}, NIST~P-256, and P-521); and on \texttt{secp256k1}-family ($D = -3$, $\Z[\omega]$ CM) curves, pulling back by the public Cornacchia endomorphism $\bar{\pi} \times \bar{\pi}$ on $E^2$ collapses the double sum into a single length-$\ell$ 1D sum, eliminating Engine~A completely while preserving $L_\ell[1/2, 2]$.
-\textbf{(2)~Engine~B and CRT Tightening:} An order-6 Eisenstein $A_2$ lattice cuts modular weight tables $48\times$ per level over Kiltz ($2.25\times$ over our prior Gaussian lattice); a Paley-balanced signed binomial identity, Eisenstein's $48^2\times$ quadratic bonus, and a Galois-optimal Cyclotomic Trace Lift (matching our exact $\varphi(b-1)$ character-support lower bound) cut the $\F_p$ CRT cost by $21.5$~bits ($2.2 \times 10^6\times$); and we connect Appendix~F doubling to the Lean-verified sub-$N\log N$ WHT (\texttt{wht-power-saving-lean}, $z = 1 - 17{,}887{,}045/10^{10}$), giving $o(r \cdot 2^r)$ RAM complexity.
-\textbf{(3)~Parameter-Free Security and Physical Limits:} Even with an $O(1)$ lattice oracle ($c_{\mathrm{lat}} = 0$), mandatory Gaussian tail and extrapolation precision enforce a parameter-free 256-bit floor $> 128.008 > 128$, while unavoidable FWHT cost protects NIST~P-384 ($> 193.09 > 192$); mandatory $\F_p$ CRT primes and the full-rank unimodular $2^{2s_0}$ RAM wall keep NIST~P-521 ($2^{325}$--$2^{415}$ ops, $> 2^{128}$~B RAM) strictly beyond reach.
-\textbf{(4)~Barriers Beyond $c = 2$ and ATG Defense:} We formally prove structural lock-in barriers closing recursive multidimensional Weyl-sum renormalization ($\alpha \ge 1/2$, parallelotope $(1+2L)^k$ recurrence, scale-entropy conservation, Heisenberg giant-step floor) and indefinite/harmonic weight constructions ($\kappa \ge 2$, Pell quasi-isometry, $8L < (B-1)^2$ aliasing), contrast the $\Sp_{2d}(\Z)$ hyperbolic-volume obstruction for discrete orthant partial theta sums against an $O(d^2 2^d \mathrm{poly}(P))$ Pfaffian ODE for the continuous orthant integral, and formalize three ECC defense theorems (Theorems~R--T) derived from OpenAI's December 2026 Arithmetic Tensor Geometry (\texttt{openai/math} families 382--383) as explicit, zero-axiom Lean hypotheses.
+Our main results span six directions:
+\textbf{(1)~Collapsing the 4D Abelian Scheme at $c = 2$:} Two explicit 16-coordinate Level-2 Walsh--Hadamard Transform (WHT) identities on $A_1 = E^4/K_U$ eliminate Kiltz's $b = 256$ embedding, $a_* = 49$ Koszul tensor, and $m_0 \approx 10^{19}$ torsion grid, collapsing the Siegel index from $10^{1380}$ to $1.21 \times 10^{13}$; an elementary five-step Noether normalization proof eliminates genus-4 Siegel modular forms altogether ($K_0 \le 26{,}112\,h'$, dropping to $U(2,2)$ index $737{,}280$ and $K_0 \lesssim 512\,h'$ whenever $\ell \equiv 1 \pmod 4$); and on \emph{every} CM curve across all 9 Heegner class-number-1 discriminants ($D \in \{-3,-4,-7,-8,-11,-19,-43,-67,-163\}$, including \texttt{secp256k1}) and arbitrary higher class numbers $h(D) \ge 1$ with $|D| = L_\ell[1/2, o(1)]$, pulling back on $E^2$ by a scale-$c$ endomorphism eliminates the 4D scheme entirely while preserving $L_\ell[1/2, 2]$.
+\textbf{(2)~Unconditional Zero-Bridge Complex Recovery and Smooth Weierstrass Lifting:} We eliminate all unproved analytic bridge hypotheses over $\C$ by proving the exact Jacobi odd-theta zero locus $\theta_1(\tau, y) = 0 \iff y \in \Z + \tau\Z$ via Liouville's theorem, yielding a 100\% blind complex 4D probe that unconditionally recovers $x \in \F_\ell$, together with smooth integral and complex Weierstrass lifting over $\F_p$ and $\F_p[T]/(f)$ and deterministic isotropic plane finding.
+\textbf{(3)~Genus-2 Real Multiplication HCDLP Breakthrough:} We prove an exact all-genera $4g$-dimensional Riemann theta plane-sum factorization across all $2^{2g}$ characteristics with universal sign $(\mathrm{signM}\,M)^{\alpha\cdot\beta}$, expose the exact $\ell^2$-coset obstruction blocking generic genus-2 single-point sums, and resolve it on genus-2 Real Multiplication (Humbert-surface) curves for inert primes $\ell$ via zero-Raynaud 6-odd-theta Pigeonhole separation and exact Rosati biextension 9-root cancellation, achieving deterministic $L_\ell[1/2, 2]$ ($L_q[1/2, 2\sqrt{g}]$).
+\textbf{(4)~Engine~B, CRT Optimality, and Parameter-Free 256/384-Bit Security:} Order-6 Eisenstein $A_2$ lattices ($48\times$/level), Paley-balanced signed binomials, and a Galois-optimal Cyclotomic Trace Lift cut $\F_p$ CRT overhead by $21.5$~bits ($2.2 \times 10^6\times$), while sub-$N\log N$ WHT doubling gives $o(r \cdot 2^r)$ RAM time. Yet even with an $O(1)$ lattice oracle ($c_{\mathrm{lat}} = 0$), mandatory Gaussian tail and precision floors enforce $> 128.008 > 128$ bits at 256~bits and $> 193.09 > 192$ on NIST~P-384, while full-rank unimodular $2^{2s_0}$ RAM keeps NIST~P-521 strictly out of reach.
+\textbf{(5)~Barriers Beyond $c = 2$ and Factoring Obstructions:} We formally close recursive multidimensional Weyl renormalization ($\alpha \ge 1/2$), indefinite/harmonic weights ($\kappa \ge 2$), and degree-2 quadratic-exponent integer factoring (Kummer--Chebyshev LCM $4^m \le (2m+1)\,\lcm(1..2m)$, an elementary $\Omega(N^{1/3})$ integer hyperbola polytope facet lower bound $M+1 \le 10K$, and degree-3/4 walls), while contrasting the $\Sp_{2d}(\Z)$ discrete orthant barrier against an $O(d^2 2^d \mathrm{poly}(P))$ Pfaffian ODE for continuous complex Gaussian orthant integrals (released as \texttt{complex-orthant-ode}).
+\textbf{(6)~ECC Defense from Arithmetic Tensor Geometry:} Formalizing OpenAI's December 2026 ATG families~382--383 as explicit, zero-axiom Lean hypotheses yields Szpiro/Xedni lifting walls ($< 2^{46}$ points on \texttt{secp256k1}), dual-error wire-perimeter bounds ($\ge \frac{3}{2}n$ on EC addition, $\ge k\sin(\pi/k)\,n$ on Semaev), and period-irrationality walls.
 \end{abstract}
 
-\section{Introduction and Overview of Verified Results}
+\section{Introduction and Self-Contained Context}
 
-In December 2026, Kaiyi Zhang~\cite{zhang2026} broke the 40-year $O(\sqrt{q})$ barrier for generic prime-field elliptic curve discrete logarithms (ECDLP) with a deterministic $L_q[1/2, \sqrt{12}]$ algorithm, and Eike Kiltz~\cite{kiltz2026} sharpened the leading constant to $L_\ell[1/2, 2]$ via nested fourfold odd-theta summation over an isotropic plane $V_x \subset \F_\ell^4$. In our companion paper (Paper~1, formalized in \texttt{LHalf2/} and \texttt{LHalf2Compact/} at \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}), we gave a modular Lean~4 formalization of Kiltz's framework, audited its hidden $o(1)$ overhead (identifying ``Monster~\#1'', the 4D abelian scheme $A_1 = E^4/K_U$ with $|U| \sim 10^{1380}$, and ``Engine~B'', the $2^{3918}$-op lattice Gaussian summation loop at 256 bits), proved five tightening theorems (Theorems~A--E), and established a conditional 256-bit lower bound assuming lattice overhead $c_{\mathrm{lat}} \ge 1$.
+In December 2026, Kaiyi Zhang~\cite{zhang2026} broke the 40-year $O(\sqrt{q})$ barrier for generic prime-field elliptic curve discrete logarithms (ECDLP) with a deterministic $L_q[1/2, \sqrt{12}]$ algorithm, and Eike Kiltz~\cite{kiltz2026} sharpened the leading subexponential constant to $L_\ell[1/2, 2]$ (where $L_\ell[\alpha, c] := \exp((c + o(1))(\ln \ell)^\alpha (\ln\ln \ell)^{1-\alpha})$). Kiltz's architecture splits cleanly into two computational engines:
+\begin{itemize}
+  \item \textbf{Engine~A (4D Abelian Scheme / Algebraic Evaluation):} Given $P, Q = xP \in E(\F_p)$ of prime order $\ell$, pick $a_0^2 + b_0^2 \equiv -1 \pmod \ell$ and define the isotropic 2-plane $V_x = \mathrm{span}(u(x), v(x)) \subset \F_\ell^4$, where $u(x) = e_1 + x d_2$, $v(x) = e_2 - x d_1$. Because $u(x)P = e_1 P + d_2 Q$ and $v(x)P = e_2 P - d_1 Q$ depend solely on public $(P, Q)$, summing a fourfold odd-theta function over $(j,k) \in \F_\ell^2$ factors into a fourfold product over the rows of a Minkowski orthogonal lattice matrix $M \in \Z^{4\times 4}$ ($M^\top M = M M^\top = \ell I_4$, $\ker(M \bmod \ell) = V_x$), whose zero-locus hyperplanes mod small primes $r$ recover $x$ by CRT. To execute this evaluation purely algebraically over $\F_p$, Kiltz constructs a non-split 4D principally polarized abelian variety $A_1 = E^4/K_U$, embeds it into $\PP^{255}$ ($b = 256$, projection degree $\delta = 6144$, Koszul triple-sum tensor $a_* = 49$), evaluates on a torsion grid of prime size $m_0 > 9.09 \times 10^{18}$ ($10^{151}$ grid points), and certifies cusp vanishing via genus-4 Siegel modular forms of level $L_0 = 4 m_0^2 \approx 3.3 \times 10^{38}$ and congruence index $|U| \sim 10^{1380}$.
+  \item \textbf{Engine~B (Lattice Gaussian Summation / Lemma~2.1):} Evaluating the $\ell^2$-term quadratic-phase sum in $L_\ell[1/2, 2]$ decomposes indices into $d$ base-$B$ digits, lifts the $\F_p$ group evaluation into $\C$ via CRT over primes $b \le X$, applies $s$-dimensional Poisson summation / theta doubling to evaluate lattice Gaussian weights on a rank-$s$ quadratic form ($s = 3d$ over $\C$, $s_0 = 5d$ with CRT), and extrapolates $\varepsilon \to 0$. In Kiltz's baseline constants, this inner loop requires $\approx 2^{3918}$ operations at 256 bits.
+\end{itemize}
 
-Four natural questions remained open after Paper~1:
+This paper resolves six foundational questions about the Zhang--Kiltz framework---quantitatively, experimentally (via twelve zero-dependency Python~3 prototypes on real prime-order curves), and with full machine-checked Lean~4 proofs across \href{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean}{\texttt{ec-dlog-lhalf2-lean}} (67 modules, Lean~\texttt{v4.30.0-rc2}) and \href{https://github.com/jacobalansussman/ec-dlog-palomar}{\texttt{ec-dlog-palomar}} (69 modules, Lean~\texttt{v4.37.0} \texttt{module} system):
 \begin{enumerate}
-  \item Can Monster~\#1 ($A_1 = E^4/K_U$, $|U| \sim 10^{1380}$) be eliminated or collapsed \emph{without} sacrificing $c = 2$ (as our 1D plane sum Theorem~D did by slipping to $c = \sqrt{8}$)?
-  \item Does the $c_{\mathrm{lat}} = 2/3$ knife-edge in Paper~1's idealized barrier allow a clever $c = 2$ Engine~B redesign to beat Pollard's $\rho$ ($2^{128}$) on \texttt{secp256k1} or NIST~P-256, or does a stronger \emph{parameter-free} barrier protect 256-bit (and 384-bit) curves?
-  \item Can any redesign inside or beyond the Zhang--Kiltz paradigm break $c = 2$ (lowering $\kappa < 2$ via indefinite/Zwegers/harmonic weights, lowering $\alpha < 1/2$ via multidimensional Weyl-sum renormalization or non-recursive orthant partial theta evaluation, or exiting quadratic theta sums altogether)?
-  \item What do December 2026's parallel AI-mathematics developments---specifically OpenAI's Arithmetic Tensor Geometry (ATG, \texttt{openai/math} families 382--383)---imply for ECC security?
+  \item Can Engine~A's $10^{1380}$ 4D abelian scheme be collapsed---or eliminated altogether---without sacrificing $c = 2$?
+  \item Can the complex analytic zero-locus bridge and Weierstrass lifting be proved completely unconditionally in Lean~4 without assuming any unproved theta-function axiom?
+  \item Does the $L_\ell[1/2, 2]$ paradigm generalize to genus-2 hyperelliptic curve discrete logarithms (HCDLP), and where does it succeed or fail?
+  \item After sharpening Engine~B and CRT to their mathematical limits, is there any $c = 2$ redesign that threatens 256-bit (\texttt{secp256k1}, NIST~P-256), 384-bit (NIST~P-384), or 521-bit (NIST~P-521) curves?
+  \item Can any redesign break $c = 2$ (lowering $\alpha < 1/2$ or $\kappa < 2$) or port quadratic-exponent summation to deterministic $L_N[1/2, c]$ integer factoring?
+  \item What do December 2026's parallel AI-mathematics developments---specifically OpenAI's Arithmetic Tensor Geometry (ATG, \texttt{openai/math} families~382--383)---imply for elliptic curve security?
 \end{enumerate}
 
-This paper answers all four questions quantitatively, experimentally (via runnable zero-dependency Python~3 prototypes on real prime-order elliptic curves), and formally in Lean~4 (\texttt{v4.30.0-rc2}). Table~\ref{tab:theorems} summarizes all fifteen new verified theorems (Theorems~F--T).
+Table~\ref{tab:theorems} summarizes all main verified theorems across both Lean~4 repositories.
 
 \begin{table}[ht]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Thm.} & \textbf{Lean Module} & \textbf{Core Result} & \textbf{Impact} \\
+\textbf{Thm.} & \textbf{Lean Module (Repo)} & \textbf{Core Unconditional Result} & \textbf{Quantitative Impact} \\
 \midrule
-F1--F2 & \texttt{V2/RiemannLevel2WHT} & 16-coord Level-2 WHT ID-1/ID-2; $U(2,2)$ & $|U|: 10^{1380} \to 1.2\times 10^{13}$ \\
-G & \texttt{V2/EisensteinSymmetry} & Order-6 $A_2$ lattice ($B = A^2+A+1$) & $48\times$/lvl ($2.25\times$ vs Thm A) \\
-H1--H2 & \texttt{V2/ParameterFreeBarrier} & $c_{\mathrm{lat}}=0$ 256b $>128$; P-384 $>192$; det lb & Parameter-free 256/384b safety \\
-I & \texttt{V2/RateLockInBarriers} & 1D covering; $\rho \ge 1/2$; $\det(G)=\ell^2$ no-go & Locks $c = 2$ inside Lemma~2.1 \\
-J & \texttt{V2/DirectPlaneFp} & Pure-$\F_p$ 1D plane pole jump $C(1)-C(0)$ & Exact $\F_p$ recovery (zero $\C$/4D) \\
-K & \texttt{V2/SublogWHTDoubling} & \texttt{wht-power-saving-lean} ($1-z=1.789\mathrm{e}{-3}$) & $o(r \cdot 2^r)$ RAM doubling \\
-L & \texttt{V3/Secp256k1CMCollapse} & $D=-3$ $\Z[\omega]$ CM single-sum $E^2$ collapse & Zero Engine~A on \texttt{secp256k1} \\
-M & \texttt{V3/NoetherCuspBound} & Elementary Noether cusp bound; $U(2,2)$ & $K_0 \le 26{,}112 h'$ (zero Siegel) \\
-N & \texttt{V3/PaleyBinomialCRT} & Paley signed binomial; $48^2\times$ CRT bonus & $-21.5$ bits ($2.2\times 10^6\times$) CRT \\
-O & \texttt{V3/CyclotomicTraceLowerBound} & Even-char vanish; Galois $\varphi(b-1)$; $p$-adic & Proves CRT optimality/necessity \\
-P & \texttt{V4/AlphaWeylBarriers} & $(1+2L)^k$, $k!$ destruction, Heisenberg & Closes recursive $\alpha < 1/2$ \\
-Q1--Q2 & \texttt{V4/KappaIndefiniteBarriers} & Pell quasi-isometry; $8L<(B-1)^2$ aliasing & Closes indefinite/harmonic $\kappa < 2$ \\
-R & \texttt{ATG/ABCToSzpiroAndXedni} & OpenAI \texttt{ClassicalABC} $\Rightarrow$ Szpiro \& Xedni lb & Closes $L[1/3]$ lifting ($<2^{46}$) \\
-S & \texttt{ATG/WirePerimeterECCDefense} & OpenAI ATG dual-error wire perimeter lb & $\ge \frac{3}{2}n$ EC add; $\ge k\sin(\frac{\pi}{k})n$ Semaev \\
-T & \texttt{ATG/PeriodIrrationalityDefense} & OpenAI ATG period $\mu=2$ \& simul.\ Dioph. & No Liouville CF; $q \ge (c/\delta)^{d/2}$ \\
+1 & \texttt{CompactV2/RiemannLevel2WHT} & 16-coord Level-2 WHT ID-1/ID-2; $U(2,2)$ & $|U|: 10^{1380} \to 1.2\times 10^{13}$ \\
+2 & \texttt{CompactV3/NoetherCuspBound} & Elementary Noether cusp bound; $U(2,2)$ & $K_0 \le 26{,}112 h'$ (zero Siegel) \\
+3 & \texttt{CMCollapse/*} (5 mods, \texttt{palomar}) & Unified \texttt{QuadOrder}: 9 Heegner + $h(D)\ge 1$ & Zero Engine~A ($|D|=L_\ell[1/2,o(1)]$) \\
+4 & \texttt{BridgeClosure/*} (7 mods, \texttt{palomar}) & Liouville $\theta_1$ zeros; 100\% blind probe; lifts & Zero-bridge $\C$ recovery + $\F_p[T]$ lifts \\
+5 & \texttt{Genus2HCDLP/*} (6 mods, \texttt{palomar}) & $4g$-dim theta factor; 6-theta PH; Rosati & Genus-2 RM inert $L_\ell[1/2, 2]$ \\
+6 & \texttt{CompactV2,V3/*} (Eisenstein, CRT, WHT) & $A_2$ ($48\times$); Paley CRT; $\varphi(b-1)$; sublog WHT & $-21.5$~bits CRT; $o(r \cdot 2^r)$ RAM \\
+7 & \texttt{CompactV2/ParameterFreeBarrier} & $c_{\mathrm{lat}}=0$ 256b $>128$; P-384 $>192$; det lb & Parameter-free 256/384b safety \\
+8 & \texttt{CompactV2,V4/*} (Weyl \& Indefinite) & $(1+2L)^k$, $k!$, Pell, $8L<(B-1)^2$ aliasing & Locks $\alpha \ge 1/2$, $\kappa \ge 2$ ($c \ge 2$) \\
+9 & \texttt{FactoringBarriers/*} (4 mods, \texttt{palomar}) & Kummer LCM; $M+1 \le 10K$; deg-3/4 walls & Blocks $L_N[1/2, c]$ factoring \\
+10 & \texttt{ATGDefense/*} (5 mods, both) & \texttt{ClassicalABC} $\Rightarrow$ Szpiro/Xedni; wire; periods & $<2^{46}$ lifts; $\ge \frac{3}{2}n$ wire; no CF \\
 \bottomrule
 \end{tabular}}
-\caption{Summary of the fifteen new Lean~4 theorems in \texttt{LHalf2CompactV2}--\texttt{V4} and \texttt{ATGDefense} (all zero \texttt{sorry}, zero custom global axioms, verified by \texttt{leanchecker --verbose --fresh}).}
+\caption{Summary of the main verified Lean~4 theorem groups across \texttt{ec-dlog-lhalf2-lean} (\texttt{v4.30.0-rc2}, 67 modules) and \texttt{ec-dlog-palomar} (\texttt{v4.37.0}, 69 modules). All compile with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom global axioms, and independent \texttt{leanchecker --verbose --fresh} replay.}
 \label{tab:theorems}
 \end{table}
 
-\section{Collapsing Engine~A by \texorpdfstring{$10^{1376}\times$}{10\^{}1376x} at \texorpdfstring{$c = 2$}{c = 2}}
+\section{Collapsing Engine~A by \texorpdfstring{$10^{1376}\times$}{10\^{}1376x} and Unified CM Elimination}
 
-Kiltz's Engine~A (Sections~4--15 of~\cite{kiltz2026}) embeds the non-split 4D principally polarized abelian variety $A_1 = E^4/K_U$ into $\PP^{255}$ ($b = 256$, projection degree $\delta = 6144$, Koszul triple-sum tensor $a_* = 49$), evaluates on a torsion grid of prime size $m_0 > 9.09 \times 10^{18}$ ($10^{151}$ grid points), and certifies cusp vanishing via genus-4 Siegel modular forms of level $L_0 = 4 m_0^2 \approx 3.3 \times 10^{38}$ with congruence index $|U| \sim 10^{1380}$. We demolish Engine~A in three stages while preserving $L_\ell[1/2, 2]$.
-
-\subsection{16-Coordinate Level-2 WHT Identities on \texorpdfstring{$A_1 = E^4/K_U$}{A1 = E4/KU} (Theorem~F)}
+\subsection{16-Coordinate Level-2 WHT Identities on \texorpdfstring{$A_1 = E^4/K_U$}{A1 = E4/KU}}
 
 Define the 16-vector of 2-torsion-shifted inner sums $h(Z)[\eta]$ ($\eta \in \{0,1\}^4$, shifting by the \emph{known} 16 points $E[2]^4 \xrightarrow{\sim} A_1[2]$) and its 16-point Walsh--Hadamard bilinear pairing
 \[
   P(U, V)[a] := \sum_{\eta \in \{0,1\}^4} (-1)^{\langle a, \eta \rangle}\, h(U)[\eta]\, h(V)[\eta] \qquad (a \in \{0,1\}^4).
 \]
-In \texttt{LHalf2CompactV2/RiemannLevel2WHT.lean}, we prove unconditionally for any complex symmetric $4 \times 4$ matrix $M$ that the parity bijection $(\nu, \mu) \leftrightarrow (p, q) = (\frac{\nu+\mu}{2}, \frac{\nu-\mu}{2})$ with $p \equiv a \oplus \mathbf{1} \pmod 2$, $q \equiv a \pmod 2$ and the quadratic parallelogram law $Q(p+q)+Q(p-q) = 2Q(p)+2Q(q)$ force $P(U, V)[a]$ to factor identically into $16 \cdot F_{a \oplus \mathbf{1}}(U+V) \cdot F_a(U-V)$.
+In \texttt{RiemannLevel2WHT.lean} (also exposed as Comparator Theorem~1 in \texttt{ec-dlog-palomar/\allowbreak Challenge.lean}), we prove unconditionally for any complex $4 \times 4$ matrix $M$ that the parity bijection $(\nu, \mu) \leftrightarrow (p, q) = (\frac{\nu+\mu}{2}, \frac{\nu-\mu}{2})$ with $p \equiv a \oplus \mathbf{1} \pmod 2$, $q \equiv a \pmod 2$ and the quadratic parallelogram law $Q(p+q)+Q(p-q) = 2Q(p)+2Q(q)$ force $P(U, V)[a]$ to factor identically into $16 \cdot F_{a \oplus \mathbf{1}}(U+V) \cdot F_a(U-V)$.
 
-\begin{theorem}[Theorem~F: Level-2 WHT Differential Addition, Triple Sum, and $U(2,2)$ Symmetry]
-\label{thm:F}
-For all $X, Y, Z \in \C^4$ (with absolutely convergent odd theta sums) and every $a \in \{0,1\}^4$ (writing $\mathbf{1} = (1,1,1,1)$):
+\begin{theorem}[Level-2 WHT Differential Addition, Triple Sum, and $U(2,2)$ Symmetry]
+\label{thm:wht}
+For every complex $4 \times 4$ matrix $M$, all $X, Y, Z \in \C^4$ with absolutely convergent odd theta sums, and every $a \in \{0,1\}^4$ (writing $\mathbf{1} = (1,1,1,1)$):
 \begin{align}
   P(X+Y, X-Y)[a] \cdot P(0, 0)[a] &= P(X, X)[a] \cdot P(Y, Y)[a \oplus \mathbf{1}], \label{eq:ID1}\\
   P(X+Y+Z, X)[a] \cdot P(Y-Z, 0)[a] &= P(X+Y, X+Z)[a] \cdot P(Y, Z)[a \oplus \mathbf{1}]. \label{eq:ID2}
 \end{align}
-Moreover, oddness ($h(0)[\eta] = 0$ for odd Hamming weight $\wt(\eta)$) implies $P(0,0)[a \oplus \mathbf{1}] = P(0,0)[a]$, leaving only \textbf{8 distinct theta nullwerte}. Finally, when $\ell \equiv 1 \pmod 4$ ($a_0^2 \equiv -1 \pmod \ell$, $b_0 = 0$), the integer matrix $J(n_1,n_2,n_3,n_4) = (-n_3, n_4, n_1, -n_2)$ satisfies $J^2 = -I_4$, $J^\top J = I_4$, and preserves Kiltz's isotropic plane $V_x = \mathrm{span}(u(x), v(x))$ for every $x \in \F_\ell$.
+Moreover, oddness ($h(0)[\eta] = 0$ for odd Hamming weight $\wt(\eta)$) implies $P(0,0)[a \oplus \mathbf{1}] = P(0,0)[a]$, leaving only \textbf{8 distinct theta nullwerte}. When $\ell \equiv 1 \pmod 4$ ($a_0^2 \equiv -1 \pmod \ell$, $b_0 = 0$), the integer matrix $J(n_1,n_2,n_3,n_4) = (-n_3, n_4, n_1, -n_2)$ satisfies $J^2 = -I_4$, $J^\top J = I_4$, and preserves $V_x = \mathrm{span}(u(x), v(x))$ for every $x \in \F_\ell$.
 \end{theorem}
 
 Identities~\eqref{eq:ID1}--\eqref{eq:ID2} completely replace Kiltz's Sections~4--5 ($b = 256 \to 16$, $\delta = 6144 \to 192$, $a_* = 49 \to \text{gone}$, $m_0 \approx 10^{19} \to E[2]^4$, 1536-variable structural tensors $\to 8$ nullwerte), slashing the Siegel index from $10^{1380}$ to $[\Sp_8(\Z) : \Gamma_4(2,4)] = 12{,}128{,}668{,}876{,}800 \approx 1.21 \times 10^{13}$ ($10^{1367}\times$ collapse). In \texttt{prototype/part4\_a1\_level2\_wht\_identities.py} and \texttt{part5\_a1\_level2\_wht\_ladder.py}, we verify both identities over $\C$ ($10^{-13}$) and identically modulo $p = 211$ on $E/\F_{211}: y^2 = x^3 + x + 10$ ($\ell = 11, x = 4$), running a live 9-step 16-coordinate WHT differential-addition ladder on the non-split 4D abelian variety $A_1$ matching direct $H_1$ evaluation on all 16 coordinates to the exact integer mod~$211$.
 
-\subsection{Zero-Siegel-Modular-Form Elementary Noether Cusp Bound (Theorem~M)}
+\subsection{Zero-Siegel-Modular-Form Elementary Noether Cusp Bound}
 
-To eliminate genus-4 Siegel modular forms altogether, consider the projective closure $X = \overline{\mathcal{A}_4(2,4)} \subset \PP^{15}$ of the 16 level-2 theta nullwerte $F_a(\Omega)$ ($\ord_t(F_a) = \wt(a) \ge 0$). The 11 weight-$\le 2$ coordinates have injective leading $t$-monomials (Jacobian rank 10), so every nonzero homogeneous degree-$M$ polynomial $Q$ in them satisfies $\ord_t(Q(U)) \le 2M$. Perturbing by generic multiples of the 5 weight-$\ge 3$ coordinates preserves all leading $t$-terms and yields a finite Noether projection $\pi : X \to \PP^{10}$ of degree $\deg(X)$. Every nonzero homogeneous $\Phi \in S(X)_{h'}$ therefore satisfies a monic minimal polynomial $P(\Phi) = 0$ over $\C[U'_0, \dots, U'_{10}]$ of degree $r \le \deg(X)$ with nonzero constant term $c_r(U')$ of degree $r h'$.
+Consider the projective closure $X = \overline{\mathcal{A}_4(2,4)} \subset \PP^{15}$ of the 16 level-2 theta nullwerte $F_a(\Omega)$ ($\ord_t(F_a) = \wt(a) \ge 0$). The 11 weight-$\le 2$ coordinates have injective leading $t$-monomials (Jacobian rank 10), so every nonzero homogeneous degree-$M$ polynomial $Q$ in them satisfies $\ord_t(Q(U)) \le 2M$. Perturbing by generic multiples of the 5 weight-$\ge 3$ coordinates yields a finite Noether projection $\pi : X \to \PP^{10}$ of degree $\deg(X)$; every nonzero homogeneous $\Phi \in S(X)_{h'}$ then satisfies a monic minimal polynomial $P(\Phi) = 0$ over $\C[U'_0, \dots, U'_{10}]$ of degree $r \le \deg(X)$ with nonzero constant term $c_r(U')$ of degree $r h'$.
 
-\begin{theorem}[Theorem~M: Elementary Noether Cusp Bound \& $U(2,2)$ Index]
-\label{thm:M}
-Over any field $K$ and formal power series ring $K[[t]]$ (formalized in \texttt{LHalf2CompactV3/\allowbreak NoetherCuspBound.lean}):
+\begin{theorem}[Elementary Noether Cusp Bound \& $U(2,2)$ Index]
+\label{thm:noether}
+Over any field $K$ and formal power series ring $K[[t]]$ (formalized in \texttt{NoetherCuspBound.lean}):
 \begin{enumerate}
   \item If $\Phi \in K[[t]] \setminus \{0\}$ satisfies $P(\Phi) = 0$ for a polynomial $P \in K[[t]][X]$ with $P(0) \neq 0$, $\deg(P) \le \deg(X)$, and $\ord_t(P(0)) \le w \cdot \deg(P) \cdot h'$, then $\ord_t(\Phi) \le w \cdot \deg(X) \cdot h'$.
   \item For $g = 4$, Hirzebruch--Siegel proportionality gives $\deg(\overline{\mathcal{A}_4(2,4)}) = 13{,}056$ (checked against exact $g=1 \to 1$, $g=2 \to 1$, $g=3 \to 16$), yielding $K_0 \le 2 \cdot 13{,}056\, h' = \mathbf{26{,}112\, h'}$---over $\mathbf{4.6 \times 10^8\times}$ smaller than $[\Sp_8(\Z):\Gamma_4(2,4)] = 1.21 \times 10^{13}$ (zero Siegel modular forms).
   \item For $\ell \equiv 1 \pmod 4$, the $U(2,2;\Z[i])$ automorphism $J$ confines $A_1$ to the 4D Hermitian upper half-space $\mathcal{H}_2 \subset \HH_4$, with exact congruence index $[U(2,2;\Z[i]):\Gamma(2)] = 720 \times 64 = 46{,}080$ and $[U(2,2;\Z[i]):\Gamma(2,4)] \le \mathbf{737{,}280}$ ($>1.64 \times 10^7\times$ below $\Sp_8$; projective degree $\sim 256 \implies K_0 \lesssim 512\, h'$).
-  \item Exact verified curve orders mod~12: \texttt{secp256k1} $\equiv 1$, NIST~P-256 $\equiv 1$, NIST~P-521 $\equiv 5$ (all $\equiv 1 \pmod 4$, so $U(2,2)$ applies), whereas NIST~P-384 $\equiv 7 \pmod{12}$ ($\equiv 3 \pmod 4$, so $U(2,2)$ does not apply).
+  \item Exact verified curve orders mod~12: \texttt{secp256k1} $\equiv 1$, NIST~P-256 $\equiv 1$, NIST~P-521 $\equiv 5$ (all $\equiv 1 \pmod 4$, so $U(2,2)$ applies), whereas NIST~P-384 $\equiv 7 \pmod{12}$ ($\equiv 3 \pmod 4$).
 \end{enumerate}
 \end{theorem}
 
-\subsection{Unconditional 0-Bridge \texorpdfstring{$L[1/2, 2]$}{L[1/2, 2]} Collapse for \texorpdfstring{\texttt{secp256k1}}{secp256k1} \texorpdfstring{($D = -3$ CM)}{(D = -3 CM)} (Theorem~L)}
+\subsection{Unified CM Single-Sum \texorpdfstring{$E^2$}{E\^{}2} Collapse: All 9 Heegner Discriminants and \texorpdfstring{$h(D) \ge 1$}{h(D) >= 1}}
 
-On \texttt{secp256k1}-family curves $y^2 = x^3 + b$ ($j = 0$, CM by $\Z[\omega]$ with $\omega^2 + \omega + 1 = 0$, $\ell \equiv 1 \pmod 3$), Cornacchia's algorithm finds the \emph{public} factorization $\ell = \pi \bar{\pi}$ with $\ker(\pi) = \langle P \rangle$. Pulling back $\mathcal{L}_E \boxtimes \mathcal{L}_E$ on the 2D surface $E^2$ by the public degree-$\ell$ endomorphism $\bar{\pi} \times \bar{\pi}$ supplies one factor of $\ell$ geometrically, collapsing Kiltz's 4D double sum into a \textbf{single 1D sum of length $\ell$} over $\langle (P, Q) \rangle \subset E^2$.
+On \texttt{secp256k1}-family curves ($y^2 = x^3 + b$, $D = -3$, $\Z[\omega]$) and more generally on \emph{any} elliptic curve $E/\F_p$ with complex multiplication by an imaginary quadratic order $\mathcal{O}_D = \mathrm{QuadOrder}(t, n) := \Z[\gamma]/(\gamma^2 - t\gamma + n)$ ($D = t^2 - 4n < 0$, trace $t \in \{0, 1\}$), an odd split prime $\ell$ factors in $\mathcal{O}_D$ as $(\ell) = \mathfrak{l}\bar{\mathfrak{l}}$ where $\mathfrak{l}^h = (\pi)$ for a principal ideal of norm $c \ell$ ($c = 1$ for all 9 Heegner class-number-1 discriminants $D \in \{-3,-4,-7,-8,-11,-19,-43,-67,-163\}$, and $c = N(\mathfrak{a}) \ll \sqrt{|D|}$ for arbitrary $h(D) \ge 1$). Pulling back $\mathcal{L}_E \boxtimes \mathcal{L}_E$ on the 2D surface $E^2$ by the public endomorphism $\bar{\pi} \times \bar{\pi}$ supplies one factor of $\ell$ geometrically, collapsing Kiltz's 4D double sum into a \textbf{single 1D sum of length $\ell$} over $\langle(P, Q)\rangle \subset E^2$.
 
-\begin{theorem}[Theorem~L: \texttt{secp256k1} $D = -3$ CM Single-Sum 2D Collapse]
-\label{thm:L}
-In \texttt{LHalf2CompactV3/\allowbreak Secp256k1CMCollapse.lean}, for $u, v \in \Z[\omega]$ with $N(u) + N(v) = \ell$ ($\ell$ prime), $M(u,v) = \begin{pmatrix} u & v \\ -\bar{v} & \bar{u}\end{pmatrix}$ satisfies $M^\dagger M = M M^\dagger = \ell I_2$. The pair $(A, B) := (N(u) - N(v),\, u\bar{v}) \in \Z \times \Z[\omega]$ satisfies $A^2 + 4 N(B) = \ell^2$, is invariant under $\mu_6$ scaling, and negates jointly under row swap $(u, v) \mapsto (-\bar{v}, \bar{u})$. Under the evaluation homomorphism $\varphi_\lambda : \Z[\omega] \to \F_\ell$ ($\lambda^2 + \lambda + 1 = 0$) with $u + xv \equiv 0 \pmod{\pi}$ and $-xu + v \equiv 0 \pmod{\bar{\pi}}$:
-\[
-  x = -A \cdot \big(2\,\varphi_\lambda(\bar{B})\big)^{-1} \in \F_\ell
-\]
-recovers $x$ with zero sign ambiguity, and the single length-$\ell$ sum on $E^2$ connects directly to \texttt{LHalf2.ExactSumTM.kiltzSumClock} achieving \texttt{ECSolve.Specification.rate ... 2} with \textbf{zero 4D abelian schemes} and \textbf{zero \texttt{FourfoldSumBridge}}.
+\begin{theorem}[Unified CM Collapse Across All 9 Heegner Discriminants and $h(D) \ge 1$]
+\label{thm:cm}
+Formalized across \texttt{CompactV3/Secp256k1CMCollapse.lean} and the 5-module \texttt{CMCollapse/} suite in \texttt{ec-dlog-palomar}:
+\begin{enumerate}
+  \item \textbf{Unified Hermitian Matrix \& Exact Unit Classification:} For $u, v \in \mathcal{O}_D = \mathrm{QuadOrder}(t, n)$ with $N(u) + N(v) = c\ell$ ($c \ge 1$, $\ell$ prime, $\ell \nmid c$, $\ell \nmid D$), the matrix $M(u, v) = \begin{pmatrix} u & v \\ -\bar{v} & \bar{u}\end{pmatrix}$ satisfies $M^\dagger M = M M^\dagger = (c\ell) I_2$. The unit group of $\mathcal{O}_D$ has exact order $6$ for $D = -3$, $4$ for $D = -4$, and $2$ for all $D < -4$.
+  \item \textbf{Scale-$c$ Ideal-Class Normalization \& Zero-Ambiguity Recovery:} Under the evaluation homomorphism $\varphi_\lambda : \mathcal{O}_D \to \F_\ell$ ($\lambda^2 - t\lambda + n = 0$) with $u + xv \equiv 0 \pmod{\mathfrak{l}}$ and $-xu + v \equiv 0 \pmod{\bar{\mathfrak{l}}}$, the scale-$c$ normalized invariants $(\tilde{A}, \tilde{B}) := \big((N(u)-N(v))/c,\, u\bar{v}/c\big) \in \Z \times \mathcal{O}_D$ satisfy
+  \[
+    \tilde{A}^2 + 4 N(\tilde{B}) = \ell^2, \qquad \varphi_\lambda(\overline{\tilde{B}}) \neq 0 \;\;(\text{whenever } x \neq 0), \qquad x = -\tilde{A}\cdot \big(2\,\varphi_\lambda(\overline{\tilde{B}})\big)^{-1} \in \F_\ell.
+  \]
+  Because $(\tilde{A}, \tilde{B})$ is invariant under unit scaling and negates jointly under row swap $(u,v) \mapsto (-\bar{v}, \bar{u})$, $x$ is recovered with zero sign ambiguity.
+  \item \textbf{Exact Discriminant Crossover:} The single length-$\ell$ sum on $E^2$ preserves \texttt{ECSolve.\allowbreak Specification.\allowbreak rate ... 2} ($L_\ell[1/2, 2]$) with \textbf{zero 4D abelian schemes} and \textbf{zero \texttt{Fourfold\allowbreak SumBridge}} whenever $|D| = L_\ell[1/2, o(1)]$ (covering all 9 Heegner discriminants and every small-discriminant CM family).
+\end{enumerate}
 \end{theorem}
 
-In \texttt{prototype/part7\_secp256k1\_cm\_single\_sum.py}, we verify this construction end-to-end purely over $\F_{277}$ on toy \texttt{secp256k1} $y^2 = x^3 + 7$ ($\ell = 13, r = 7, x = 5$): 49 evaluations on $\F_7^2$ (instead of $7^4 = 2401$) isolate the exact 2 lines of $M$ and recover $x = 5$.
+We verified Theorem~\ref{thm:cm} live over finite fields in \texttt{prototype/part7\_secp256k1\_cm\_single\_sum.py} (toy \texttt{secp256k1} $y^2 = x^3 + 7$ over $\F_{277}$, $\ell = 13, r = 7$: 49 evaluations on $\F_7^2$ instead of $7^4 = 2401$) and \texttt{ec-dlog-palomar/prototype/cm\_unify\_test.py} across \textbf{9 real $\F_p$ curves} spanning $D \in \{-3, -4, -7, -8, -11, -19, -43\}$ plus non-principal $h(D) = 2$ discriminants $D = -15$ and $D = -20$, recovering every secret $x \in \F_\ell^\times$ with 100\% accuracy.
 
-\section{Engine~B, CRT Optimization, and Sub-Logarithmic WHT Doubling}
+\section{Unconditional Complex Zero-Bridge Closure and Smooth Weierstrass Lifting}
 
-\begin{theorem}[Theorems~G, J, K, N, O: Sharp Constant Improvements \& CRT Optimality]
+In algebraic formulations of Kiltz's algorithm, connecting the fourfold theta sum over $V_x$ to the union of four hyperplanes $\bigcup_{i=1}^4 \{z \in \F_r^4 : (M z)_i \equiv 0 \pmod r\}$ requires an exact zero-locus characterization of $\theta_1(\tau, y)$ together with smooth lifting from $\F_p$ to $\C$. In \texttt{ec-dlog-palomar/\allowbreak ECDlogPalomar/\allowbreak BridgeClosure/} (7 modules; Theorem~3 of \texttt{Challenge.lean}), we close the complex bridge completely unconditionally:
+
+\begin{theorem}[Unconditional $\theta_1$ Zero Locus, 100\% Blind Complex Recovery, \& Smooth Weierstrass Lifting]
+\label{thm:bridge}
+All proved unconditionally over Mathlib \texttt{v4.37.0} with zero custom axioms:
+\begin{enumerate}
+  \item \textbf{Unconditional Jacobi Odd-Theta Zero Locus (\texttt{OddThetaZeroLocus.lean}):} For every $\tau \in \C$ with $\mathrm{Im}(\tau) > 0$ and every $y \in \C$,
+  \[
+    \theta_1(\tau, y) = 0 \iff \exists\, m, n \in \Z,\; y = m + n\tau.
+  \]
+  The proof constructs the entire Jacobi infinite product, removes its simple poles at $\Z + \tau\Z$ to form a doubly periodic entire ratio $F = \theta_1 / \theta_{\mathrm{prod}}$, applies Liouville's theorem to show $F \equiv C$, and evaluates the $k = 0$ Fourier integral to prove $C \neq 0$.
+  \item \textbf{100\% Blind Complex ECDLP Recovery (\texttt{ComplexProbeUnconditional.lean}):} Define the blind 4-fold complex probe $\mathrm{complexBlindProbe}(\tau, \ell, a_0, b_0, P, Q, r, z)$ depending \emph{solely} on public data (never $x$ or $M$), using even integer lifts of $e_1, e_2, d_1, d_2$. At $P = 1/\ell$, $Q = x_{\mathrm{int}}/\ell$ ($\mathrm{Im}(\tau) > 0$) and for any finite set of primes $R$ ($r > 4$, $r \neq \ell$) with $\prod_{r \in R} r > 2(1 + 4\ell)^4$:
+  (a)~for every $r \in R$, there exist 4 pairwise non-collinear hyperplane normals $w(r) \in (\F_r^4)^4$ contained in $\{z : \mathrm{complexBlindProbe}(z) = 0\}$; and
+  (b)~\emph{any} such family uniquely determines a bounded integer polynomial $F_{\mathrm{int}} \in (\Z[Z_0,\dots,Z_3])[Y]$ ($|c| \le (1+4\ell)^4$) matching the blind mod-$r$ invariant polynomials whose evaluation at $u(X_0) \bmod \ell$ equals $Y^4$ if and only if $X_0 = x$.
+  \item \textbf{Smooth Integral \& Complex Weierstrass Lifting and Plane Finder (\texttt{Weierstrass\allowbreak Lift.lean}, \texttt{Plane\allowbreak Finder.lean}):} Every smooth short Weierstrass curve $E/\F_p$ ($p > 3$) lifts to a smooth integral Weierstrass curve over $\Z$ (and hence $\C$) reducing to $E \bmod p$, and every smooth curve over $\F_p[T]/(f)$ lifts smoothly to $\Z[T]/(F)$ with $F$ monic irreducible. We also formalize a deterministic isotropic plane finder ($\ell \equiv 3 \pmod 4$ norm-one halving and $\ell \equiv 1 \pmod 4$ sum-of-two-squares) and exact 9-point univariate Lagrange recovery.
+\end{enumerate}
+\end{theorem}
+
+\section{Genus-2 Real Multiplication HCDLP Breakthrough}
+
+A natural question after Zhang and Kiltz is whether fourfold odd-theta summation generalizes to genus-$g$ hyperelliptic curve Jacobians $J_C(\F_q)$ ($g \ge 2$). In \texttt{ec-dlog-palomar/\allowbreak ECDlogPalomar/\allowbreak Genus2HCDLP/} (6 modules; Theorem~2 of \texttt{Challenge.lean}), we prove both the exact general-$g$ factorization, the exact structural obstruction on \emph{generic} genus-2 Jacobians, and a deterministic $L_\ell[1/2, 2]$ breakthrough on genus-2 Real Multiplication (RM / Humbert-surface) curves for inert primes $\ell$.
+
+\begin{theorem}[All-Genera $4g$-Dim Theta Factorization, $\ell^2$-Coset Obstruction, and Genus-2 RM {$L_\ell[1/2, 2]$}]
+\label{thm:genus2}
+Let $g \ge 1$, let $\ell$ be an odd prime, let $M \in \Z^{4\times 4}$ satisfy $M^\top M = M M^\top = \ell I_4$ with $\mathrm{row}(M \bmod \ell) = \ker(M \bmod \ell) = V_x$, and let $\Omega \in \HH_g$ have strictly positive-definite imaginary part $\mathrm{Im}\,\Omega > 0$.
+\begin{enumerate}
+  \item \textbf{All-Genera $4g$-Dim Plane-Sum Factorization (\texttt{GenusGTheta\_P1/P2a/P2.lean}):} For \emph{every} half-integer characteristic $(\alpha, \beta) \in \{0,1\}^g \times \{0,1\}^g$ and every $Z \in \C^{4 \times g}$, summing the 4-fold genus-$g$ Riemann theta product $\Theta^{(4)}_{\alpha,\beta}(\Omega, Y) := \prod_{i=1}^4 \Theta_{\alpha,\beta}(\Omega, Y_i)$ over $(j, k) \in (\F_\ell^g)^2$ factors identically:
+  \[
+    \sum_{j,k \in \F_\ell^g} (-1)^{\sum_{r,i} \alpha_r (j_r u_i + k_r v_i)} \Theta^{(4)}_{\alpha,\beta}\!\left(\Omega, \ell Z + \frac{j \otimes u + k \otimes v}{\ell}\right)
+    = \ell^{2g} (\mathrm{signM}\, M)^{\alpha \cdot \beta} \Theta^{(4)}_{\alpha,\beta}\!\big(\ell \Omega, \ell M Z\big).
+  \]
+  \item \textbf{Exact $\ell^2$-Coset Single-Point Obstruction (\texttt{GenusGTheta\_P2.lean}):} For $g = 2$, summing only over the cyclic rank-1 subgroup $V_x \otimes \langle P_1 \rangle \subset J_C[\ell]^4$ instead of the full rank-2 Lagrangian $V_x \otimes L$ fails to collapse to a single theta term: it expands into an exact sum over $\ell^2$ distinct nonzero cosets, explaining why generic genus-2 HCDLP cannot simply drop one summation axis.
+  \item \textbf{Zero-Raynaud 6-Odd-Theta Pigeonhole Principle (\texttt{OddThetaPigeonhole.lean}):} Because a genus-2 principally polarized abelian surface has 6 odd theta characteristics, evaluating a 6-tuple of odd theta probes along deterministic rays separates the 4 rows of $M \bmod r$ by an elementary Pigeonhole argument---requiring zero Raynaud-type divisor-rigidity hypotheses.
+  \item \textbf{Rosati Biextension 9-Root Cancellation \& Genus-2 RM $L_\ell[1/2, 2]$ (\texttt{RMFour\allowbreak Factor\allowbreak Cancel.lean}, \texttt{Main.lean}):} On a genus-2 Jacobian $J_C$ with Real Multiplication by $\mathcal{O}_K$ ($[K:\Q] = 2$, $\ell$ inert in $\mathcal{O}_K$), the public RM endomorphism $\eta$ produces a second independent $\ell$-torsion point $P_2 = \eta(P_1)$ with $Q_2 = \eta(Q_1) = x P_2$, giving access to the full rank-2 isotropic subgroup $V_x \otimes \langle P_1, P_2 \rangle$. Moreover, the Rosati-symmetric biextension obeys the exact integer identity $a^{(1)}\cdot b^{(2)} + a^{(2)}\cdot b^{(1)} = 0$ (canceling all 9 cross-root terms identically over $\Z$ with inert-prime norm-square divisibility), so $2g$-sequential Lemma~2.1 summation achieves deterministic $L_\ell[1/2, 2]$ (and $L_q[1/2, 2\sqrt{g}]$ in field size $q$).
+\end{enumerate}
+\end{theorem}
+
+We verified the exact $4g$-dimensional factorization (across all 16 genus-2 characteristics including all 6 odd ones), the exact $\ell^2$-coset single-point obstruction, and the RM Rosati cancellation to $10^{-15}$ numerical precision in \texttt{ec-dlog-palomar/\allowbreak prototype/\allowbreak genus2\_rm\_theta\_test.py}.
+
+\section{Engine~B, CRT Optimality, and Sub-Logarithmic WHT Doubling}
+
+\begin{theorem}[Sharp Constant Improvements, CRT Optimality, and Sub-Logarithmic WHT Doubling]
 \label{thm:engineB}
 All proved unconditionally in \texttt{LHalf2CompactV2} and \texttt{LHalf2CompactV3}:
 \begin{enumerate}
-  \item \textbf{Eisenstein $A_2$ Lattice (Theorem~G, \texttt{EisensteinSymmetry.lean}):} For $Q_{A_2}(v, w) = v^2 + vw + w^2$, $B = A^2 + A + 1$ ($A \not\equiv 1 \pmod 3$), and order-6 rotation $R(v,w) = (-w, v+w)$, shell counts satisfy $a_j(-Az) = a_j(z)$ with exactly $(B+5)/6$ orbits and pair-orbit rank $(B-1)^2/36$, tightening the Sturm bound to $\frac{1}{36} d B^2$---\textbf{$48\times$ tighter per level} than Kiltz's $\frac{4}{3} d B^2$ ($2.25\times$ tighter than Theorem~A).
-  \item \textbf{Paley-Balanced Signed Binomial \& $48^2\times$ CRT Bonus (Theorem~N):} In \texttt{Paley\allowbreak Binomial\allowbreak CRT}, defining $\binom{n}{2} := n(n-1)/2 \ge 0$ on \emph{all} $n \in \Z$, the unified identity $a(xy) = \binom{x+ay}{2} - \binom{x}{2} - \binom{ay}{2}$ ($a \in \{\pm 1\}$) eliminates Kiltz's positive variable shift, cutting the quadratic exponent sum from $\frac{1}{2} s^2 H_d$ to $\frac{s - 1 + \lambda_{\max}(A)}{2} H_d$ ($-9$~bits on $S_{\mathrm{CRT}}$). Combined with Eisenstein $A_2$'s quadratic bonus $48^2 = 2304\times$ ($-11.2$~bits) and our Cyclotomic Trace Lift ($-1.5$~bits), $S_{\mathrm{CRT}}$ drops by \textbf{$-21.5$~bits ($2.2 \times 10^6\times$)}, lowering the real $\F_p$ crossover by 152~bits.
-  \item \textbf{Galois $\varphi(b-1)$ Character Lower Bound \& $p$-adic Obstruction (Theorem~O, \texttt{Cyclotomic\allowbreak Trace\allowbreak Lower\allowbreak Bound}):} On standard CRT lifts, every nontrivial even character mod~$b$ vanishes identically (free $2\times$ win). For \emph{any} integer lift $f : \F_b^\times \to \Z$, Galois equivariance over $\Q(\zeta_{b-1})$ forces Fourier support size $\ge \varphi(b-1)$ (attained exactly by the Cyclotomic Trace Lift). Moreover, $\gcd(p, p-1) = 1 \implies p^k \equiv 1 \pmod{p-1}$ for all $k$, proving that no $p$-adically continuous function on $\Z_p$ can interpolate the Teichm\"uller character $\omega(b)^Q$ (explaining why CRT cannot be eliminated natively in $\Q_p$).
-  \item \textbf{Pure-$\F_p$ 1D Plane-Sum Recovery (Theorem~J, \texttt{DirectPlaneFp.lean}):} For $F_{1\mathrm{D}}(Z) = \sum_{j,k=0}^{\ell-1} (jk)\, x(Z + jP + kQ)$, the $t^{-2}$ pole coefficients $C(a)$ at $Z = -aP$ obey the exact integer identity $C(1) - C(0) = \frac{\ell(\ell-1)}{2} - \ell y$ ($xy \equiv 1 \pmod \ell$), recovering $x$ purely in $\F_p$ with base-$B$ separable weights (verified 100\% across all secrets on 7 real curves in \texttt{part3\_finite\_field\_1d\_net.py}).
-  \item \textbf{Sub-Logarithmic WHT Doubling (Theorem~K, \texttt{SublogWHTDoubling.lean}):} Plugging the Lean-verified sub-$N\log N$ WHT of \texttt{wht-power-saving-lean}~\cite{sussman2026wht} ($z = 1 - 17{,}887{,}045/10^{10}$) into Appendix~F Eq.~(F.2) XOR-convolution gives $3 C \cdot 2^r r^z + 2^r = o(r \cdot 2^r)$ in the RAM model, while preserving the $\ge 2^r$ input-reading lower bound.
+  \item \textbf{Eisenstein $A_2$ Lattice (\texttt{EisensteinSymmetry.lean}):} For $Q_{A_2}(v, w) = v^2 + vw + w^2$, $B = A^2 + A + 1$ ($A \not\equiv 1 \pmod 3$), and order-6 rotation $R(v,w) = (-w, v+w)$, shell counts satisfy $a_j(-Az) = a_j(z)$ with exactly $(B+5)/6$ orbits and pair-orbit rank $(B-1)^2/36$, tightening the Sturm bound to $\frac{1}{36} d B^2$---\textbf{$48\times$ tighter per level} than Kiltz's $\frac{4}{3} d B^2$.
+  \item \textbf{Paley-Balanced Signed Binomial \& $48^2\times$ CRT Bonus (\texttt{PaleyBinomialCRT.lean}):} Defining $\binom{n}{2} := n(n-1)/2 \ge 0$ on \emph{all} $n \in \Z$, the unified identity $a(xy) = \binom{x+ay}{2} - \binom{x}{2} - \binom{ay}{2}$ ($a \in \{\pm 1\}$) eliminates Kiltz's positive variable shift, cutting the quadratic exponent sum from $\frac{1}{2} s^2 H_d$ to $\frac{s - 1 + \lambda_{\max}(A)}{2} H_d$ ($-9$~bits on $S_{\mathrm{CRT}}$). Combined with Eisenstein $A_2$'s quadratic bonus $48^2 = 2304\times$ ($-11.2$~bits) and our Cyclotomic Trace Lift ($-1.5$~bits), $S_{\mathrm{CRT}}$ drops by \textbf{$-21.5$~bits ($2.2 \times 10^6\times$)}, lowering the real $\F_p$ crossover by 152~bits.
+  \item \textbf{Galois $\varphi(b-1)$ Character Lower Bound \& $p$-adic Obstruction (\texttt{Cyclotomic\allowbreak Trace\allowbreak Lower\allowbreak Bound.lean}):} On standard CRT lifts, every nontrivial even character mod~$b$ vanishes identically (free $2\times$ win). For \emph{any} integer lift $f : \F_b^\times \to \Z$, Galois equivariance over $\Q(\zeta_{b-1})$ forces Fourier support size $\ge \varphi(b-1)$ (attained exactly by the Cyclotomic Trace Lift). Moreover, $\gcd(p, p-1) = 1 \implies p^k \equiv 1 \pmod{p-1}$ for all $k$, proving that no $p$-adically continuous function on $\Z_p$ can interpolate the Teichm\"uller character $\omega(b)^Q$ (explaining why CRT cannot be eliminated natively in $\Q_p$).
+  \item \textbf{Pure-$\F_p$ 1D Plane-Sum Recovery (\texttt{DirectPlaneFp.lean}):} The 1D sum $F_{1\mathrm{D}}(Z) = \sum_{j,k=0}^{\ell-1} (jk)\, x(Z + jP + kQ)$ has $t^{-2}$ pole coefficients $C(a)$ at $Z = -aP$ obeying the exact integer identity $C(1) - C(0) = \frac{\ell(\ell-1)}{2} - \ell y$ ($xy \equiv 1 \pmod \ell$), recovering $x$ purely in $\F_p$ with base-$B$ separable weights (verified 100\% across all secrets on 7 real curves in \texttt{part3\_\allowbreak finite\_\allowbreak field\_\allowbreak 1d\_\allowbreak net.py}).
+  \item \textbf{Sub-Logarithmic WHT Doubling (\texttt{SublogWHTDoubling.lean}):} Plugging the Lean-verified sub-$N\log N$ WHT of \texttt{wht-power-saving-lean}~\cite{sussman2026wht} ($z = 1 - 17{,}887{,}045/10^{10}$) into Appendix~F Eq.~(F.2) XOR-convolution gives $3 C \cdot 2^r r^z + 2^r = o(r \cdot 2^r)$ in the RAM model, while preserving the $\ge 2^r$ input-reading lower bound.
 \end{enumerate}
 \end{theorem}
 
-Replacing \texttt{BinaryQuadBox} and Appendix~D/E with direct Gauss--Legendre quadrature or Zolotarev rational extrapolation ($1.891$ bits/node, $85\times$ fewer nodes than Kiltz's Cauchy disk) plus Kieffer rank-$s$ theta duplication slashes complex Engine~B at 256 bits from $2^{361.8}$ down to $2^{205.9}$ (and idealized core to $2^{160.6}$). Yet as Section~\ref{sec:security} proves, this still leaves deployed curves completely untouched.
+Replacing \texttt{BinaryQuadBox} and Appendix~D/E with direct Gauss--Legendre quadrature or Zolotarev rational extrapolation ($1.891$ bits/node, $85\times$ fewer nodes than Kiltz's Cauchy disk) plus Kieffer rank-$s$ theta duplication slashes complex Engine~B at 256 bits from $2^{3918}$ down to $2^{205.9}$ (and idealized core to $2^{160.6}$). Yet as Section~\ref{sec:security} proves, deployed curves remain completely safe.
 
 \section{Parameter-Free 256- and 384-Bit Security and Physical Blockers}
 \label{sec:security}
 
-Paper~1's Theorem~E assumed $c_{\mathrm{lat}} \ge 1$ ($2^{3d}$ lattice cost), leaving a seeming knife-edge at $c_{\mathrm{lat}} = 2/3$ ($2^{2d}$, where the bare formula dipped to $127.6 < 128$). Forensic accounting shows that knife-edge was an artifact of omitting mandatory Gaussian tail width $A_0 \ge \sqrt{n\ln 2/\pi}$ inside dyadic group counts and mandatory extrapolation-times-precision $K \cdot P \ge 4.71\, n^2 > 2^{18}$ at $n = 256$.
+A naive asymptotic cost estimate $\frac{2n}{d} + d \log_2(2n/d) + c_{\mathrm{lat}}\cdot 3d$ leaves an apparent knife-edge at $c_{\mathrm{lat}} = 2/3$, dipping to $127.6 < 128$ at $n = 256$. Forensic accounting shows that knife-edge was an artifact of omitting mandatory Gaussian tail width $A_0 \ge \sqrt{n\ln 2/\pi}$ inside dyadic group counts and mandatory extrapolation-times-precision $K \cdot P \ge 4.71\, n^2 > 2^{18}$ at $n = 256$.
 
-\begin{theorem}[Theorem~H: Parameter-Free 256-Bit \& NIST~P-384 Barriers + Lattice Determinant Bound]
-\label{thm:H}
-In \texttt{LHalf2CompactV2/ParameterFreeBarrier.lean}, define the zero-lattice-cost floor
+\begin{theorem}[Parameter-Free 256-Bit \& NIST~P-384 Barriers + Lattice Determinant Bound]
+\label{thm:security}
+In \texttt{ParameterFreeBarrier.lean}, define the zero-lattice-cost floor
 \[
   F_0(n, d) := \frac{2n}{d} + d \log_2\!\left(8 + \frac{2n}{d}\right) + 18,
 \]
@@ -195,7 +244,7 @@ while $F_s(1024, 14) < 380 < 512$. Furthermore, any rank-$k$ integral lattice Gr
 \end{theorem}
 
 \paragraph{The CRT Double-Whammy and the Unbreakable $2^{2s_0}$ RAM Wall.}
-For real $\F_p$ ECDLP (Table~\ref{tab:blockers}), CRT reconstruction requires $\sum_{b \le X} (b-1) \propto n^2 Y^{4/g}$, which disqualifies $g = 1$ (blowing up to $Y^4$) and forces $g \ge 2$ ($s_0 = 5d$, Poisson-doubled rank $r = 2s_0 = 10d$). Worse, testing Kiltz's actual Theorem-of-the-Cube quadratic phase matrix $C$ on $y^2 = x^3 + 7$ over $\F_{2^{61}-1}$ and over $\C$ reveals that \emph{every off-diagonal cross-row block has 100\% full rank even before CRT} (ruling out Hubbard--Stratonovich decoupling). Unimodularity ($\det(F^\top G F) = 1$) forces 100\% of all $2^{2s_0}$ parity cosets to remain active at the crossover depth (ruling out sparse doubling), while checkpointed streaming to fit in 1~TB RAM adds $+2^{944}$ time at $n = 256$. Even harnessing 100\% of the Sun's energy in a 300~K Dyson sphere at the Landauer limit ($2^{181.5}$ ops/yr), running CompactV2 ($\F_p$, $r=2s_0$) on \texttt{secp256k1} requires $> 2^{90}$--$2^{113}$ years.
+For real $\F_p$ ECDLP (Table~\ref{tab:blockers}), CRT reconstruction requires $\sum_{b \le X} (b-1) \propto n^2 Y^{4/g}$, which disqualifies $g = 1$ (blowing up to $Y^4$) and forces $g \ge 2$ ($s_0 = 5d$, Poisson-doubled rank $r = 2s_0 = 10d$). Worse, testing Kiltz's actual Theorem-of-the-Cube quadratic phase matrix $C$ on $y^2 = x^3 + 7$ over $\F_{2^{61}-1}$ and over $\C$ reveals that \emph{every off-diagonal cross-row block has 100\% full rank even before CRT} (ruling out Hubbard--Stratonovich decoupling). Unimodularity ($\det(F^\top G F) = 1$) forces 100\% of all $2^{2s_0}$ parity cosets to remain active at the crossover depth (ruling out sparse doubling), while checkpointed streaming to fit in 1~TB RAM adds $+2^{944}$ time at $n = 256$. Even harnessing 100\% of the Sun's energy in a 300~K Dyson sphere at the Landauer limit ($2^{181.5}$ ops/yr), running the sharpened $\F_p$ algorithm ($r = 2s_0$) on \texttt{secp256k1} requires $> 2^{90}$--$2^{113}$ years.
 
 \begin{table}[ht]
 \centering
@@ -210,79 +259,110 @@ For real $\F_p$ ECDLP (Table~\ref{tab:blockers}), CRT reconstruction requires $\
 1024 (1024-bit $\F_p$) & $2^{512.0}$ & $2^{317.7}$ / $2^{360.6}$ & $2^{465.0}$ / $2^{552.4}$ & $10^{15}\text{ EB}$ / $2^{169}$--$2^{223}$ B \\
 \bottomrule
 \end{tabular}}
-\caption{Concrete bit-operation and peak random-access FWHT RAM budgets after all V1--V4 optimizations (compare: all digital data on Earth $\approx 2^{77.4}$~B; atoms on Earth $\approx 2^{166.5}$).}
+\caption{Concrete bit-operation and peak random-access FWHT RAM budgets after all optimizations (compare: all digital data on Earth $\approx 2^{77.4}$~B; atoms on Earth $\approx 2^{166.5}$).}
 \label{tab:blockers}
 \end{table}
 
-\section{Structural Barriers Locking In \texorpdfstring{$c = 2$}{c = 2} and Closing Doors~1 and~2}
+\section{Structural Barriers Locking In \texorpdfstring{$c = 2$}{c = 2} and Blocking \texorpdfstring{$L_N[1/2, c]$}{L\_N[1/2, c]} Factoring}
 
-In Kiltz's Lemma~2.1, the leading exponent $c = 2\sqrt{\kappa \alpha}$ balances column frequencies $Y^\kappa$ against row intervals $n^{\alpha d}$. We formally proved that \emph{both} $\kappa \ge 2$ and $\alpha \ge 1/2$ are locked in across all natural extensions.
+\subsection{Locking In \texorpdfstring{$\alpha \ge 1/2$}{alpha >= 1/2} and \texorpdfstring{$\kappa \ge 2$}{kappa >= 2} Beyond Lemma~2.1}
 
-\begin{theorem}[Theorems~I, P, Q: Rate Lock-In, Multidimensional Weyl, and Indefinite Barriers]
+In Kiltz's Lemma~2.1, the leading exponent $c = 2\sqrt{\kappa \alpha}$ balances column frequencies $Y^\kappa$ against row intervals $n^{\alpha d}$. We prove unconditionally that \emph{both} $\kappa \ge 2$ and $\alpha \ge 1/2$ are locked in across all natural extensions.
+
+\begin{theorem}[Rate Lock-In, Multidimensional Weyl, and Indefinite Weight Barriers]
 \label{thm:barriers}
 Proved unconditionally in \texttt{RateLockInBarriers}, \texttt{AlphaWeylBarriers}, and \texttt{KappaIndefinite\allowbreak Barriers}:
 \begin{enumerate}
-  \item \textbf{Lock-In Inside Lemma~2.1 (Theorem~I):} Any quotient-remainder split satisfies $\max(W/(2T), T/2) \ge \sqrt{W}/2$ ($\rho \ge 1/2$), yielding $\log_2 3 / \log_2(1/\rho) > 1$ (so geometric $K$-telescoping strictly increases $\alpha$); $k$-D cyclic lattices obey exact weight-index cancellation $(k/2)(B^2/(2k)) = B^2/4$; and $\prod m_i = \ell^2$ forces support size $\le 2$ (ruling out generic single-sum splittings on $E^2$).
-  \item \textbf{Closing Recursive Multidimensional Weyl Renormalization ($\alpha \ge 1/2$, Theorem~P):} Peeling facets of a $d$-D parallelotope across $L = \log_2 Y$ steps obeys the exact recurrence $T_{\mathrm{full}}(k, L) = (1 + 2L)^k$, and even keeping facets only obeys $T_{\mathrm{fac}}(k, L) = \sum_{j=0}^k \binom{L}{j} 2^j k^{\underline{j}} \ge 2^k k! \binom{L}{k}$ (destroying the $1/k!$ savings that would drop $\alpha \to 0$). Fixed-order peeling equals $(1+2L)^k$ identically; universal scale-entropy obeys $M^{d\log_M(\log_2 Y)} = (\log_2 Y)^d$; and giant $\Sp_{2d}(\Z)$ steps obey the Heisenberg floor $e \le c / \ln c$.
-  \item \textbf{Closing Indefinite, Pell, and Arbitrary-Weight Routes ($\kappa \ge 2$, Theorem~Q):} Every non-split Pell cone ($u_0^2 - D t_0^2 = 1$, $0 \le u_0 w \le t_0 v$) obeys the pointwise quasi-isometry $v^2/u_0^2 \le v^2 - Dw^2 \le v^2$. For indefinite hyperbolic phase $e(k vw / L')$ with positive damping $e^{-\varepsilon(v^2+w^2)}$, whenever $8L' < (B-1)^2$ the aliased hyperbola has strictly smaller norm $2L' < (B/2)^2 + 2 \le v^2+w^2$, so damping suppresses the signal for \emph{every} $\varepsilon > 0$. The covering bound $d(B/2)^2 \le H$ holds for \emph{arbitrary} weights $w : (\mathrm{Fin}\,d \to \Z) \to \C$ (including spherical harmonics), and hyperbolic $d \ge 2$ exact weights explode with orbit count $\binom{(B+1)/2+d-1}{d}$.
+  \item \textbf{Lock-In Inside Lemma~2.1:} Any quotient-remainder split satisfies $\max(W/(2T), T/2) \ge \sqrt{W}/2$ ($\rho \ge 1/2$), yielding $\log_2 3 / \log_2(1/\rho) > 1$ (so geometric $K$-telescoping strictly increases $\alpha$); $k$-D cyclic lattices obey exact weight-index cancellation $(k/2)(B^2/(2k)) = B^2/4$; and $\prod m_i = \ell^2$ forces support size $\le 2$ (ruling out generic single-sum splittings on $E^2$).
+  \item \textbf{Closing Recursive Multidimensional Weyl Renormalization ($\alpha \ge 1/2$):} Peeling facets of a $d$-D parallelotope across $L = \log_2 Y$ steps obeys the exact recurrence $T_{\mathrm{full}}(k, L) = (1 + 2L)^k$, and even keeping facets only obeys $T_{\mathrm{fac}}(k, L) = \sum_{j=0}^k \binom{L}{j} 2^j k^{\underline{j}} \ge 2^k k! \binom{L}{k}$ (destroying the $1/k!$ savings that would drop $\alpha \to 0$). Fixed-order peeling equals $(1+2L)^k$ identically; universal scale-entropy obeys $M^{d\log_M(\log_2 Y)} = (\log_2 Y)^d$; and giant $\Sp_{2d}(\Z)$ steps obey the Heisenberg floor $e \le c / \ln c$.
+  \item \textbf{Closing Indefinite, Pell, and Arbitrary-Weight Routes ($\kappa \ge 2$):} Every non-split Pell cone ($u_0^2 - D t_0^2 = 1$, $0 \le u_0 w \le t_0 v$) obeys the pointwise quasi-isometry $v^2/u_0^2 \le v^2 - Dw^2 \le v^2$. For indefinite hyperbolic phase $e(k vw / L')$ with positive damping $e^{-\varepsilon(v^2+w^2)}$, whenever $8L' < (B-1)^2$ the aliased hyperbola has strictly smaller norm $2L' < (B/2)^2 + 2 \le v^2+w^2$, so damping suppresses the signal for \emph{every} $\varepsilon > 0$. The covering bound $d(B/2)^2 \le H$ holds for \emph{arbitrary} weights $w : (\mathrm{Fin}\,d \to \Z) \to \C$ (including spherical harmonics), and hyperbolic $d \ge 2$ exact weights explode with orbit count $\binom{(B+1)/2+d-1}{d}$.
 \end{enumerate}
 \end{theorem}
 
-\paragraph{Closing Door~1 (Orthant Partial Theta) and the Continuous vs.\ Discrete Twist.}
-Breaking $\alpha = 1/2$ is equivalent to evaluating the $d$-D orthant partial theta function $\Theta_+(\Omega, b, \epsilon) = \sum_{w \in \Z_{\ge 0}^d} e^{-\pi\epsilon\|w\|^2 + \pi i(w^\top \Omega w + 2b^\top w)}$ in $o((\log(1/\epsilon))^d)$ time. Via Bringmann--Nazaroglu modular completion, its sign sum equals a non-recursive integral of a full Siegel theta derivative over $\mathcal{M}_\epsilon = \{Z + i\,\diag(t_1, \dots, t_d) : t_j \in [\epsilon, 1]\} \subset \HH_d$ (verified to $7.18 \times 10^{-15}$ in 1D and $1.4 \times 10^{-14}$ in 2D via exact $\Sp_4(\Z)$ reduction). Because $\Sp_{2d}(\Z)$ acts by \emph{isometries} on $\HH_d$, no one-shot $\gamma \in \Sp_{2d}(\Z)$ can shrink $\Vol(\mathcal{M}_\epsilon) = (\log(1/\epsilon))^d$; exact 2D SVD confirms numerical rank $\sim 0.7 \log(1/\epsilon)$, and the Mellin/Shintani cone zeta function hits a natural boundary at $\mathrm{Re}(s) = d/4$. Surprisingly, the \emph{continuous} complex orthant integral $\Phi_d(\epsilon I - i\Omega) = \int_{\R_{\ge 0}^d} e^{-\pi x^\top (\epsilon I - i\Omega) x} dx$ \emph{is} computable in $O(d^2 2^d \mathrm{poly}(P))$ time completely independent of $\epsilon$ via a closed $2^{d-1}$-rank Plackett/Schl\"afli Pfaffian ODE (verified in \texttt{prototype/part9\_continuous\_orthant\_ode.py} for $d = 2, 3, 4$ down to $\epsilon = 10^{-10}$, even for indefinite $\Omega$). The $(\log(1/\epsilon))^d$ barrier is thus 100\% caused by the discrete lattice $\Z^d$ breaking scale invariance across $d$ axes simultaneously.
+\paragraph{Orthant Partial Theta vs.\ Continuous Complex Pfaffian ODE (\texttt{complex-orthant-ode}).}
+Breaking $\alpha = 1/2$ is equivalent to evaluating the $d$-D orthant partial theta function $\Theta_+(\Omega, b, \epsilon) = \sum_{w \in \Z_{\ge 0}^d} e^{-\pi\epsilon\|w\|^2 + \pi i(w^\top \Omega w + 2b^\top w)}$ in $o((\log(1/\epsilon))^d)$ time. Via Bringmann--Nazaroglu modular completion, its sign sum equals a non-recursive integral of a full Siegel theta derivative over $\mathcal{M}_\epsilon = \{Z + i\,\diag(t_1, \dots, t_d) : t_j \in [\epsilon, 1]\} \subset \HH_d$ (verified to $7.18 \times 10^{-15}$ in 1D and $1.4 \times 10^{-14}$ in 2D via exact $\Sp_4(\Z)$ reduction). Because $\Sp_{2d}(\Z)$ acts by \emph{isometries} on $\HH_d$, no one-shot $\gamma \in \Sp_{2d}(\Z)$ can shrink $\Vol(\mathcal{M}_\epsilon) = (\log(1/\epsilon))^d$; exact 2D SVD confirms numerical rank $\sim 0.7 \log(1/\epsilon)$, and the Mellin/Shintani cone zeta function hits a natural boundary at $\mathrm{Re}(s) = d/4$. Surprisingly, the \emph{continuous} complex orthant integral $\Phi_d(\epsilon I - i\Omega) = \int_{\R_{\ge 0}^d} e^{-\pi x^\top (\epsilon I - i\Omega) x} dx$ \emph{is} computable in $O(d^2 2^d \mathrm{poly}(P))$ time completely independent of $\epsilon$ via a closed $2^{d-1}$-rank Plackett/Schl\"afli Pfaffian ODE (verified in \texttt{prototype/part9\_continuous\_orthant\_ode.py} and released as the standalone PyPI package \texttt{complex-orthant-ode}~\cite{sussman2026ode} for $d = 2, 3, 4$ down to $\epsilon = 10^{-10}$, even for indefinite $\Omega$). The $(\log(1/\epsilon))^d$ barrier is thus 100\% caused by the discrete lattice $\Z^d$ breaking scale invariance across $d$ axes simultaneously.
 
-\paragraph{Door~2 (Non-Theta Classical Routes).}
-Outside quadratic theta sums, the October--November 2026 Boolean Tensor Network (ETH-refutation) prime-field ECDLP family sits at $L_p[1, o(1)]$ (exponentially slower than $L_p[1/2, 2]$), while every classical algebraic-geometry or analytic route hits a structural theorem: Theorem of the Cube ($\Delta^3 \mathcal{L} \cong \mathcal{O}$) and Legendre non-closure ($k/(k-1) \in \Z_{\ge 2} \iff k = 2$) block higher-degree phases; N\'eron--Tate quadratic height and Gross--Zagier cap degree-$m$ lifts of \texttt{secp256k1} at $2^{65.3} \ll 2^{256}$; Enge--Gaudry ($\ge p^{4/3}$) and Diem ($\ge p^1$) fail over prime fields; Lang--Weil and Coppersmith's $2^{m-1}\times$ gap block Semaev over $\F_p$; $p$-adic $\log_E$ and Coleman integrals vanish identically on Teichm\"uller $\ell$-torsion lifts for $\ell \neq p$; and Mumford--Atiyah classification collapses even higher-rank vector bundles on $E$ back to degree-2 theta functions.
+\paragraph{Non-Theta Classical Routes.}
+Outside quadratic theta sums, the October--November 2026 Boolean Tensor Network prime-field ECDLP family sits at $L_p[1, o(1)]$ (exponentially slower than $L_p[1/2, 2]$), while every classical route hits a structural obstruction: Theorem of the Cube ($\Delta^3 \mathcal{L} \cong \mathcal{O}$) and Legendre non-closure ($k/(k-1) \in \Z_{\ge 2} \iff k = 2$) block higher-degree phases; N\'eron--Tate quadratic height and Gross--Zagier cap degree-$m$ lifts of \texttt{secp256k1} at $2^{65.3} \ll 2^{256}$; Enge--Gaudry ($\ge p^{4/3}$) and Diem ($\ge p^1$) fail over prime fields; Lang--Weil and Coppersmith's $2^{m-1}\times$ gap block Semaev over $\F_p$; $p$-adic $\log_E$ and Coleman integrals vanish identically on Teichm\"uller $\ell$-torsion lifts for $\ell \neq p$; and Mumford--Atiyah classification collapses higher-rank vector bundles on $E$ back to degree-2 theta functions.
+
+\subsection{Three Structural Barriers Blocking Deterministic \texorpdfstring{$L_N[1/2, c]$}{L\_N[1/2, c]} Integer Factoring}
+
+Can Lemma~2.1's deterministic quadratic-exponent summation engine yield deterministic $L_N[1/2, c]$ integer factoring (e.g., via order finding, Dirichlet hyperbola counting $\sum_{i k \le N} 1$, or modular divisibility sums)? In \texttt{ec-dlog-palomar/\allowbreak ECDlogPalomar/\allowbreak FactoringBarriers/} (4 modules; Theorem~4 of \texttt{Challenge.lean}), we prove three unconditional structural obstructions:
+
+\begin{theorem}[Unknown-Order LCM Wall, $\Omega(N^{1/3})$ Integer Hyperbola Polytope Wall, and Degree-3/4 Walls]
+\label{thm:factoring}
+Proved unconditionally over Mathlib \texttt{v4.37.0}:
+\begin{enumerate}
+  \item \textbf{Unknown-Order Non-Cancellation \& Kummer--Chebyshev LCM Wall (\texttt{UnknownOrderBarrier.lean}):}
+  Summing a primitive root $\zeta^k$ over an incomplete range $k < m$ (when the true order $r \nmid m$) fails to vanish; avoiding this by summing up to $\lcm(1..2m)$ forces exponential bit-length via our unconditional Kummer--Chebyshev bound
+  \[
+    4^m \le (2m + 1)\,\lcm(1, 2, \dots, 2m) \qquad (\forall m \ge 1),
+  \]
+  while symmetric Jacobi-symbol truncations $\sum_{|k| \le K} \left(\frac{k}{N}\right)$ vanish identically by reflection whenever $N \equiv 3 \pmod 4$.
+  \item \textbf{$\Omega(N^{1/3})$ Integer Hyperbola Polytope Facet Lower Bound (\texttt{HyperbolaWall.lean}):}
+  To feed Dirichlet's hyperbola region $\{(i, k) \in \Z^2 : i k \ge N\}$ into a polyhedral quadratic-sum engine requires separating it from $\{(i, k) \in \Z^2 : i k \le N - 1\}$ by affine half-spaces. For every $10 \le M$ and $M^3 \le N$, \emph{any} $K$-facet affine half-space family $(a_j, b_j, c_j)_{j=1}^K$ in $\R^2$ satisfying $a_j i + b_j k + c_j \ge 0$ for all $i \in [M, 2M]$, $ik \ge N$ and $\exists j,\; a_j i + b_j k + c_j < 0$ for all $i \in [M, 2M]$, $ik \le N - 1$ unconditionally obeys
+  \[
+    M + 1 \le 10\, K.
+  \]
+  At $M = \lfloor N^{1/3} \rfloor$, any exact polytope approximation of the integer hyperbola requires $K = \Omega(N^{1/3})$ facets (exponential in $\log N$, far above $L_N[1/2, c]$).
+  \item \textbf{Degree-3/4 Polynomial Phase Walls (\texttt{DegreeWalls.lean}):}
+  Bypassing the hyperbola boundary via exponential divisibility phases $e(t i k / N)$ or quadratic penalty phases $e((i k - N)^2 / M)$ has exact multivariate total degree $\deg(t i k) = 3$ and $\deg((i k - N)^2) = 4$ (with indefinite Hessian), exiting the positive-definite quadratic Poisson-summation regime of Lemma~2.1.
+\end{enumerate}
+\end{theorem}
 
 \section{Cryptographic Defense Theorems from Arithmetic Tensor Geometry}
 
-In December 2026, OpenAI released \emph{Arithmetic Tensor Geometry} (ATG, \texttt{openai/math} families 382--383~\cite{openai2026atg}), a tensor lower-bound framework proving \texttt{ClassicalABC}, effective Vojta/Bombieri--Lang, Schanuel's conjecture, wire-perimeter tensor compression lower bounds under simultaneous Euclidean and $2^q$-divisible errors, and irrationality exponent~2 for periods of smooth affine curves over $\overline{\Q}$. Because ATG is a \emph{rigidity/lower-bound} engine, it reinforces ECC defense rather than breaking it. In \texttt{ATGDefense/} (zero global axioms: OpenAI's Comparator statements are passed as explicit Lean \texttt{structure} hypotheses), we prove three defense theorems:
+In December 2026, OpenAI released \emph{Arithmetic Tensor Geometry} (ATG, \texttt{openai/math} families~382--383~\cite{openai2026atg}), a tensor lower-bound framework proving \texttt{ClassicalABC}, effective Vojta/Bombieri--Lang, Schanuel's conjecture, wire-perimeter tensor compression lower bounds under simultaneous Euclidean and $2^q$-divisible errors, and irrationality exponent~2 for periods of smooth affine curves over $\overline{\Q}$. Because ATG is a \emph{rigidity/lower-bound} engine, it reinforces ECC defense rather than breaking it. In \texttt{ATGDefense/} (zero global axioms: OpenAI's Comparator statements are passed as explicit Lean \texttt{structure} hypotheses), we prove three defense theorems:
 
-\begin{theorem}[Theorems~R, S, T: ECC Defense from OpenAI ATG Families 382--383]
+\begin{theorem}[ECC Defense from OpenAI ATG Families 382--383]
 \label{thm:atg}
 \begin{enumerate}
-  \item \textbf{\texttt{ClassicalABC} $\Rightarrow$ Szpiro \& Xedni Lifting Wall (Theorem~R):} In \texttt{ABCTo\allowbreak Szpiro\allowbreak And\allowbreak Xedni}, under \texttt{Effective\allowbreak ABC\allowbreak Hyp} (matching OpenAI's \texttt{lt\_\allowbreak constant\_\allowbreak mul} verbatim), for every $\varepsilon \in (0, 1/5)$ there exists $C > 0$ such that every coprime minimal Weierstrass curve $4A^3 + 27B^2 = \Delta_0$ satisfies
+  \item \textbf{\texttt{ClassicalABC} $\Rightarrow$ Szpiro \& Xedni Lifting Wall:} In \texttt{ABCTo\allowbreak Szpiro\allowbreak And\allowbreak Xedni}, under \texttt{Effective\allowbreak ABC\allowbreak Hyp} (matching OpenAI's \texttt{lt\_\allowbreak constant\_\allowbreak mul} verbatim), for every $\varepsilon \in (0, 1/5)$ there exists $C > 0$ such that every coprime minimal Weierstrass curve $4A^3 + 27B^2 = \Delta_0$ satisfies
   \[
     \Delta_0^{1 - 5\varepsilon} < C \cdot \rad(\Delta_0)^{6(1 + \varepsilon)} \qquad \Big(\text{exponent } \frac{6(1+\varepsilon)}{1-5\varepsilon} \to 6^+\Big).
   \]
   Under the resulting canonical height floor $\lambda_1 > 0$, any rank-$r$ Mordell--Weil lattice contains at most $(2\lfloor\sqrt{T/\lambda_1}\rfloor + 1)^r$ points of height $\le T$; for degree-10 lifts of \texttt{secp256k1} ($T=13, \lambda_1=1/10$), this yields $< 2^{46}$ points ($> 210$ bits short of $2^{256}$).
-  \item \textbf{Dual-Error Wire-Perimeter Lower Bounds (Theorem~S):} In \texttt{Wire\allowbreak Perimeter\allowbreak ECC\allowbreak Defense}, using ATG's 2D half-perimeter geometry (equilateral triangle $= 3/2$, unit square $= 2$, unit-circle regular $k$-gon $= k\sin(\pi/k)$), under \texttt{ATGWire\allowbreak LowerBoundHyp} any dyadic wire-network approximation---even allowing \emph{both} vanishing relative Euclidean error and $2^q$-divisible arithmetic error---requires wire capacity $\ge (\frac{3}{2} - \delta)n$ ($> \frac{5}{4}n > n$) on 3-register EC addition $(P,Q,P+Q)$, $\ge (2-\delta)n$ on 4-register $E^4$ couplings, and $\ge (k\sin(\pi/k) - \delta)n$ on $k$-register Semaev summation tensors.
-  \item \textbf{Period Irrationality Resilience (Theorem~T, \texttt{PeriodIrrationality\allowbreak Defense}):} From \texttt{IrrationalityExpTwo} ($\mu(\alpha) = 2$), consecutive continued-fraction denominators of elliptic periods satisfy $q_{k+1} < c^{-1} q_k^{1+\varepsilon}$ and the exact tower bound $q_k \le (M q_0)^{(1+\varepsilon)^k}$ ($M = A^{1/\varepsilon}$), ruling out Liouville giant steps; and from \texttt{SimultaneousPeriodDiophantine}, aligning $d$ periods within tolerance $\delta > 0$ forces the exponential-in-$d$ denominator wall $q \ge (c/\delta)^{d/2}$.
+  \item \textbf{Dual-Error Wire-Perimeter Lower Bounds:} In \texttt{Wire\allowbreak Perimeter\allowbreak ECC\allowbreak Defense}, using ATG's 2D half-perimeter geometry (equilateral triangle $= 3/2$, unit square $= 2$, unit-circle regular $k$-gon $= k\sin(\pi/k)$), under \texttt{ATGWire\allowbreak LowerBoundHyp} any dyadic wire-network approximation---even allowing \emph{both} vanishing relative Euclidean error and $2^q$-divisible arithmetic error---requires wire capacity $\ge (\frac{3}{2} - \delta)n$ ($> \frac{5}{4}n > n$) on 3-register EC addition $(P,Q,P+Q)$, $\ge (2-\delta)n$ on 4-register $E^4$ couplings, and $\ge (k\sin(\pi/k) - \delta)n$ on $k$-register Semaev summation tensors.
+  \item \textbf{Period Irrationality Resilience (\texttt{Period\allowbreak Irrationality\allowbreak Defense}):} From \texttt{Irrationality\allowbreak ExpTwo} ($\mu(\alpha) = 2$), consecutive continued-fraction denominators of elliptic periods satisfy $q_{k+1} < c^{-1} q_k^{1+\varepsilon}$ and the exact tower bound $q_k \le (M q_0)^{(1+\varepsilon)^k}$ ($M = A^{1/\varepsilon}$), ruling out Liouville giant steps; and from \texttt{Simultaneous\allowbreak Period\allowbreak Diophantine}, aligning $d$ periods within tolerance $\delta > 0$ forces the exponential-in-$d$ denominator wall $q \ge (c/\delta)^{d/2}$.
 \end{enumerate}
 \end{theorem}
 
 \section{Lean~4 Verification Record and Executable Prototype Suite}
 
-All 67 Lean~4 (\texttt{v4.30.0-rc2}) modules across all six components of \url{https://github.com/jacobalansussman/ec-dlog-lhalf2-lean} compile cleanly with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom global axioms, zero \texttt{unsafe}, zero \texttt{implemented\_by}, and zero \texttt{native\_decide}. Every top-level theorem depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} and passes independent from-scratch kernel replay via \texttt{leanchecker --verbose --fresh}:
+Every module across both public repositories compiles with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom global axioms, zero \texttt{unsafe}, zero \texttt{implemented\_by}, and zero \texttt{native\_decide}. Every top-level theorem depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} and passes independent from-scratch kernel replay via \texttt{leanchecker --verbose --fresh}:
 
 \begin{table}[ht]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrl@{}}
 \toprule
-\textbf{Component} & \textbf{Entrypoint} & \textbf{Modules} & \textbf{Fresh Replay} & \textbf{Scope} \\
+\textbf{Repository / Component} & \textbf{Entrypoint} & \textbf{Modules} & \textbf{Fresh Replay} & \textbf{Scope} \\
 \midrule
-\texttt{LHalf2/} & \texttt{LHalf2.Theorem11} & 36 & 27m23.3s & Kiltz~\cite{kiltz2026} $L[1/2, 2]$ + \texttt{TM0} \\
-\texttt{LHalf2Compact/} & \texttt{LHalf2Compact.Main} & 8 & 13m55.2s & Paper~1 Theorems~A--E \\
-\texttt{LHalf2CompactV2/} & \texttt{LHalf2CompactV2.Main} & 8 & 10m36.8s & Theorems~F--K (Level-2 WHT, P-384) \\
-\texttt{LHalf2CompactV3/} & \texttt{LHalf2CompactV3.Main} & 6 & 26m57.6s & Theorems~L--O (\texttt{secp256k1}, Noether, CRT) \\
-\texttt{LHalf2CompactV4/} & \texttt{LHalf2CompactV4.Main} & 4 & 10m06.2s & Theorems~P--Q (Game~2 barriers) \\
-\texttt{ATGDefense/} & \texttt{ATGDefense.Main} & 5 & 8m21.1s & Theorems~R--T (OpenAI ATG defense) \\
+\texttt{lhalf2}: \texttt{LHalf2/} & \texttt{LHalf2.Theorem11} & 36 & 27m23.3s & Kiltz~\cite{kiltz2026} $L[1/2, 2]$ + \texttt{TM0} \\
+\texttt{lhalf2}: \texttt{LHalf2Compact/} & \texttt{LHalf2Compact.Main} & 8 & 13m55.2s & Baseline $o(1)$ audit \& $Z[i]$ lattice \\
+\texttt{lhalf2}: \texttt{LHalf2CompactV2/} & \texttt{LHalf2CompactV2.Main} & 8 & 10m36.8s & Level-2 WHT, $A_2$, P-384, sublog WHT \\
+\texttt{lhalf2}: \texttt{LHalf2CompactV3/} & \texttt{LHalf2CompactV3.Main} & 6 & 26m57.6s & \texttt{secp256k1} CM, Noether, Paley CRT \\
+\texttt{lhalf2}: \texttt{LHalf2CompactV4/} & \texttt{LHalf2CompactV4.Main} & 4 & 10m06.2s & Multidim.\ Weyl \& indefinite barriers \\
+\texttt{lhalf2}: \texttt{ATGDefense/} & \texttt{ATGDefense.Main} & 5 & 8m21.1s & OpenAI ATG defense (Thm.~\ref{thm:atg}) \\
+\midrule
+\texttt{palomar}: \texttt{ECDlogPalomar} & \texttt{Solution} (\texttt{v4.37.0}) & 69 & 11m54.6s & Full port + \texttt{CMCollapse} (5), \texttt{BridgeClosure} (7), \\
+ & + \texttt{Challenge} Comparator & & & \texttt{Genus2HCDLP} (6), \texttt{FactoringBarriers} (4) \\
 \bottomrule
 \end{tabular}}
-\caption{Complete independent \texttt{leanchecker --verbose --fresh} verification record (67/67 modules, exit~0).}
+\caption{Complete independent \texttt{leanchecker --verbose --fresh} verification record across \texttt{ec-dlog-lhalf2-lean} (67 modules, Lean~\texttt{v4.30.0-rc2}) and \texttt{ec-dlog-palomar} (69 modules, Lean~\texttt{v4.37.0} \texttt{module} system, exit~0).}
 \label{tab:verify}
 \end{table}
 
-The accompanying \texttt{prototype/} directory provides ten zero-dependency Python~3 scripts (\texttt{part1}--\texttt{part9} plus shared \texttt{wht\_engine.py}) verifying black-box Section~20/21 discrete-log recovery on 16 real prime-order curves ($\ell = 11$--$257$), empirical speedups for Theorems~A--Q (including $275\times$ FWHT wall-clock speedup and $12.2\times$ Chebyshev precision savings), pure-$\F_p$ 1D plane-sum recovery, the live 16-coordinate 4D $A_1$ WHT ladder over $\F_{211}$, live single-sum \texttt{secp256k1} recovery on $y^2 = x^3 + 7$ over $\F_{277}$, and the continuous complex orthant Pfaffian ODE.
+The accompanying \texttt{prototype/} suites provide twelve zero-dependency Python~3 scripts verifying black-box Section~20/21 discrete-log recovery on 16 real prime-order curves ($\ell = 11$--$257$), empirical speedups ($275\times$ FWHT wall-clock speedup and $12.2\times$ Chebyshev precision savings), pure-$\F_p$ 1D plane-sum recovery, the live 16-coordinate 4D $A_1$ WHT ladder over $\F_{211}$, live unified CM recovery across 9 $\F_p$ curves (including \texttt{secp256k1} and $h = 2$ discriminants $D = -15, -20$), genus-2 $4g$-dim theta factorization and RM Rosati cancellation to $10^{-15}$, and the continuous complex orthant Pfaffian ODE (also packaged as \texttt{complex-orthant-ode}).
 
 \paragraph{Conclusion.}
-We have pushed the Zhang--Kiltz $L[1/2, 2]$ paradigm close to its mathematical floor---collapsing Engine~A by $10^{1376}\times$ (and to zero on \texttt{secp256k1}) and slashing CRT by $2.2 \times 10^6\times$---while formally proving parameter-free 256- and 384-bit security, structural barriers locking in $c = 2$, and ATG-backed defenses against lifting, tensor-compression, and period-alignment attacks. Classical prime-field ECC remains rock-solid against every known mathematical paradigm; fault-tolerant quantum computers remain the only realistic threat to deployed elliptic curves.
+We have pushed the Zhang--Kiltz $L[1/2, 2]$ paradigm to its mathematical floor---collapsing Engine~A by $10^{1376}\times$ (and eliminating it across all small-discriminant CM curves), closing the complex analytic bridge unconditionally, extending deterministic $L_\ell[1/2, 2]$ to genus-2 Real Multiplication curves for inert primes, and slashing CRT by $2.2 \times 10^6\times$---while formally proving parameter-free 256- and 384-bit security, structural barriers locking in $c = 2$, three unconditional obstructions blocking deterministic $L_N[1/2, c]$ integer factoring, and ATG-backed defenses against lifting, tensor-compression, and period-alignment attacks. Deployed prime-field ECC remains rock-solid against every known classical paradigm; fault-tolerant quantum computers remain the only realistic threat.
 
 \begin{thebibliography}{9}
 \bibitem{zhang2026} K.~Zhang, \emph{A deterministic subexponential algorithm for elliptic curve discrete logarithms}, \texttt{hexagon:2612.02490v1}, Dec.~2026, \url{https://github.com/kzoacn/math}.
 \bibitem{kiltz2026} E.~Kiltz, \emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time}, \texttt{hexagon:2612.03048v1}, Dec.~2026.
 \bibitem{sussman2026wht} J.~Sussman, \emph{Discrete Fourier transform of every length in $O(n(\log n)^z)$, $z = 1 - 1.7887045 \times 10^{-3}$, checked in Lean}, 2026, \url{https://github.com/jacobalansussman/wht-power-saving-lean}.
+\bibitem{sussman2026ode} J.~Sussman, \emph{\texttt{complex-orthant-ode}: Pfaffian ODE solver for complex Gaussian orthant integrals}, 2026, \url{https://github.com/jacobalansussman/complex-orthant-ode}.
 \bibitem{openai2026atg} OpenAI, \emph{Arithmetic Tensor Geometry} and \emph{Diophantine Problems} (Families 382--383), Dec.~2026, \url{https://github.com/openai/math}.
 \end{thebibliography}
 

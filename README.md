@@ -88,8 +88,10 @@ Parameterizes OpenAI's December 2026 `openai/math` ATG theorems (families 382 & 
 - **Paper 1 — Full technical paper (Markdown):** [`papers/compact_lhalf2_full.md`](papers/compact_lhalf2_full.md)
 - **Paper 1 — Full technical paper (PDF):** [`papers/compact_lhalf2_hexagon.pdf`](papers/compact_lhalf2_hexagon.pdf)
 - **Paper 1 — pdfLaTeX source (Hexagon):** [`papers/compact_lhalf2_hexagon.tex`](papers/compact_lhalf2_hexagon.tex)
-- **Paper 2 — Collapsing Engine A, Parameter-Free Security, Barriers Beyond $c = 2$, & ATG Defense (PDF):** [`papers/paper2_ecdlp_barriers_hexagon.pdf`](papers/paper2_ecdlp_barriers_hexagon.pdf)
+- **Paper 2 — Self-Contained Paper (Engine A Collapse, Unified CM, Zero-Bridge Recovery, Genus-2 RM, Parameter-Free Security, Factoring & $c=2$ Barriers, & ATG Defense — PDF):** [`papers/paper2_ecdlp_barriers_hexagon.pdf`](papers/paper2_ecdlp_barriers_hexagon.pdf)
 - **Paper 2 — pdfLaTeX source (Hexagon):** [`papers/paper2_ecdlp_barriers_hexagon.tex`](papers/paper2_ecdlp_barriers_hexagon.tex)
+- **Companion Lean `v4.37.0` Palomar repository (`CMCollapse`, `BridgeClosure`, `Genus2HCDLP`, `FactoringBarriers`):** [`jacobalansussman/ec-dlog-palomar`](https://github.com/jacobalansussman/ec-dlog-palomar)
+- **Continuous complex Gaussian orthant Pfaffian ODE Python package:** [`jacobalansussman/complex-orthant-ode`](https://github.com/jacobalansussman/complex-orthant-ode)
 - **Practical blockers & theoretical limits (Doors 1 & 2 notes):** [`papers/practical_blockers_and_limits.md`](papers/practical_blockers_and_limits.md)
 
 ## Verification Record
